@@ -93,6 +93,90 @@ describe('UploadQueue', () => {
     expect(queue.items).toEqual([]);
   });
 
+  it('keeps the concurrency when a listener adds files as the first one starts', () => {
+    const { send, started } = manualSender();
+    const queue = new UploadQueue({ send, describe: describeResponse, concurrency: 1 });
+    let added = false;
+    queue.subscribe(items => {
+      if (!added && items[0]?.state === 'uploading') {
+        added = true;
+        queue.add([file('b.jpg')]);
+      }
+    });
+    queue.add([file('a.jpg')]);
+    expect(started.map(s => s.file.name)).toEqual(['a.jpg']);
+    expect(queue.items.map(i => i.state)).toEqual(['uploading', 'waiting']);
+  });
+
+  it('never sends more than `concurrency` files at once, with listeners that add files on every change', async () => {
+    let open = 0;
+    let peak = 0;
+    const pending: Array<() => void> = [];
+    const send = (): Transfer => {
+      peak = Math.max(peak, ++open);
+      const done = new Promise<UploadResponse>(resolve => pending.push(() => {
+        open--;
+        resolve({ status: 200, body: null });
+      }));
+      return { done, abort: () => undefined };
+    };
+    const queue = new UploadQueue({ send, describe: describeResponse, concurrency: 1 });
+    let extra = 3;
+    queue.subscribe(items => {
+      if (extra > 0 && items.some(i => i.state === 'uploading')) {
+        extra--;
+        queue.add([file(`extra${extra}.jpg`)]);
+      }
+    });
+    queue.add([file('a.jpg')]);
+    while (pending.length > 0) {
+      pending.shift()!();
+      await flush();
+    }
+    expect(peak).toBe(1);
+    expect(queue.items.every(i => i.state === 'done')).toBe(true);
+    expect(queue.items.length).toBe(4);
+  });
+
+  it('starts no transfer when a listener disposes the queue as the first file starts', () => {
+    const { send, started } = manualSender();
+    const queue = new UploadQueue({ send, describe: describeResponse, concurrency: 1 });
+    queue.subscribe(items => {
+      if (items[0]?.state === 'uploading') queue.dispose();
+    });
+    queue.add([file('a.jpg'), file('b.jpg')]);
+    expect(started).toEqual([]);
+    expect(queue.items).toEqual([]);
+  });
+
+  it('fails a file whose sender throws, frees its slot and goes on with the rest', async () => {
+    const { send: manual, started } = manualSender();
+    const send = (f: File, hooks: SendHooks): Transfer => {
+      if (f.name === 'a.jpg') throw new Error('no connection');
+      return manual(f, hooks);
+    };
+    const queue = new UploadQueue({ send, describe: describeResponse, concurrency: 1 });
+    expect(() => queue.add([file('a.jpg'), file('b.jpg')])).not.toThrow();
+    expect(queue.items[0].state).toBe('done');
+    expect(queue.items[0].outcome?.level).toBe('error');
+    expect(started.map(s => s.file.name)).toEqual(['b.jpg']);
+    expect(queue.items[1].state).toBe('uploading');
+    started[0].resolve({ status: 200, body: null });
+    await flush();
+    expect(queue.busy).toBe(false);
+  });
+
+  it('goes through many files whose sender throws without growing the stack', () => {
+    const send = (): Transfer => {
+      throw new Error('refused');
+    };
+    const queue = new UploadQueue({ send, describe: describeResponse, concurrency: 1 });
+    const files = Array.from({ length: 5000 }, (_, i) => file(`f${i}.jpg`, 1));
+    queue.add(files);
+    expect(queue.busy).toBe(false);
+    expect(queue.items.every(i => i.outcome?.level === 'error')).toBe(true);
+  });
+
   it('replaces an item on change rather than editing it, so subscribers can compare references', () => {
     const { send, started } = manualSender();
     const queue = new UploadQueue({ send, describe: describeResponse });

@@ -63,6 +63,7 @@ export class UploadQueue {
   private transfers = new Map<number, Transfer>();
   private nextId = 1;
   private disposed = false;
+  private pumping = false;
   private readonly concurrency: number;
 
   constructor(private readonly options: UploadQueueOptions) {
@@ -115,36 +116,59 @@ export class UploadQueue {
   }
 
   private pump(): void {
-    while (!this.disposed && this.transfers.size < this.concurrency) {
-      const next = this.items_.find(i => i.state === 'waiting');
-      if (!next) return;
-      this.start(next);
+    // One loop at a time: a listener that adds files, or a sender that fails at once, calls back in here while a file
+    // is being started. The running loop sees the change on its next turn, so the slots are counted once and a long
+    // run of failures does not grow the stack.
+    if (this.pumping) return;
+    this.pumping = true;
+    try {
+      while (!this.disposed && this.transfers.size < this.concurrency) {
+        const next = this.items_.find(i => i.state === 'waiting');
+        if (!next) return;
+        this.start(next);
+      }
+    } finally {
+      this.pumping = false;
     }
   }
 
   private start(item: UploadItem): void {
     const id = item.id;
-    this.update(id, { state: 'uploading', progress: 0 });
-    // Registered before the send starts, so a progress call made during it is not lost.
+    // The slot is taken before anyone is told, so a listener that adds files finds it taken. Registered before the send
+    // starts, too, so a progress call made during it is not lost.
     this.transfers.set(id, { done: new Promise<UploadResponse>(() => undefined), abort: () => undefined });
-    const transfer = this.options.send(item.file, {
-      onProgress: fraction => {
-        if (this.transfers.has(id)) this.update(id, { progress: Math.min(1, Math.max(0, fraction)) });
-      },
-      onSent: () => {
-        if (this.transfers.has(id)) this.update(id, { state: 'processing', progress: 1 });
-      },
-    });
-    this.transfers.set(id, transfer);
+    this.update(id, { state: 'uploading', progress: 0 });
+    if (this.disposed) return;
+
+    let transfer: Transfer;
+    try {
+      transfer = this.options.send(item.file, {
+        onProgress: fraction => {
+          if (this.transfers.has(id)) this.update(id, { progress: Math.min(1, Math.max(0, fraction)) });
+        },
+        onSent: () => {
+          if (this.transfers.has(id)) this.update(id, { state: 'processing', progress: 1 });
+        },
+      });
+    } catch (error) {
+      // A sender that throws fails the file the same way as one whose transfer rejects, and frees the slot.
+      this.fail(id, error);
+      return;
+    }
     if (this.disposed) {
       transfer.abort();
       return;
     }
+    this.transfers.set(id, transfer);
 
     transfer.done.then(
       response => this.finish(id, this.options.describe(response)),
-      error => this.finish(id, this.options.describe(error instanceof Error ? error : new Error(String(error)))),
+      error => this.fail(id, error),
     );
+  }
+
+  private fail(id: number, error: unknown): void {
+    this.finish(id, this.options.describe(error instanceof Error ? error : new Error(String(error))));
   }
 
   private finish(id: number, outcome: Outcome): void {
