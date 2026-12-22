@@ -1,4 +1,4 @@
-import { EditorState, autoList, applyFormat, applyTextStyle, countText, deleteBackward, deleteForward, deleteRange, editTable, indent, insertFragment, insertPageBreak, insertTable, insertText, moveSelection, moveToCell, selectAll, selectedFragment, selectionInfo, setLink, setStyle, splitParagraph, startState, toggleList, toggleText, restartNumbering, moveTable, selectCells } from './commands';
+import { EditorState, autoList, applyFormat, applyTextStyle, countText, deleteBackward, deleteForward, deleteRange, editTable, indent, insertFragment, insertPageBreak, insertTable, insertText, moveSelection, moveToCell, selectAll, selectedFragment, selectionInfo, setLink, setStyle, splitParagraph, startState, toggleList, toggleText, restartNumbering, moveTable, selectCells, sizeCells } from './commands';
 import { findAll, replaceMatches } from './find';
 import { plainText } from './inline';
 import { listMarkers } from './lists';
@@ -219,6 +219,13 @@ describe('word commands: tables and pages', () => {
     expect(types(moveTable(s, 1, 0))).toEqual(['table', 'paragraph', 'paragraph']);
     expect(types(moveTable(s, 1, 3))).toEqual(['paragraph', 'paragraph', 'table', 'paragraph']);
     expect(moveTable(s, 1, 2)).toBeNull();
+  });
+
+  it('sets the size of the selected rows and columns', () => {
+    const s = sizeCells(sizeCells(picked(1, 0, 1, 1), { width: 50 })!, { height: 30 })!;
+    expect(grid(s).columns).toEqual([50, 50, 100]);
+    expect(grid(s).rows.map(r => r.height)).toEqual([undefined, 30, undefined]);
+    expect(grid(sizeCells(s, { height: 0 })!).rows[1].height).toBeUndefined();
   });
 
   it('gives the selected columns the same width', () => {

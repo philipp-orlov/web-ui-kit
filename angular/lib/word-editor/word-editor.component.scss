@@ -1,4 +1,5 @@
-// A column: the ribbon, the find bar and the notices, the pages, the status bar. Only the pages scroll. The pages themselves are
+// A column: the ribbon or the toolbar, the find bar and the notices, the pages with the panel beside them, the status bar. Only
+// the pages and the panel scroll. The pages themselves are
 // styled by @web-ui-kit/core/word, for they are paper in a dark theme too.
 :host {
   display: flex;
@@ -37,6 +38,7 @@
 }
 
 .ribbon,
+.inspector,
 .find,
 .notice {
   --mat-icon-button-state-layer-size: 32px;
@@ -164,10 +166,18 @@ input[type='text'],
   }
 }
 
-.canvas {
+.body {
+  display: flex;
   flex: 1;
   min-height: 0;
+}
+
+.canvas {
+  flex: 1;
+  min-width: 0;
   overflow: auto;
+  // a scrollbar that comes and goes would change the zoom that fits
+  scrollbar-gutter: stable;
   padding: 20px;
   background: var(--mat-sys-surface-container-highest);
 }
@@ -191,16 +201,290 @@ label {
 }
 
 .percent {
-  width: 44px;
-  border: 0;
-  background: none;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  width: 62px;
+  height: 24px;
+  padding: 0 4px;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 6px;
+  background: var(--mat-sys-surface);
   color: inherit;
   font: inherit;
   cursor: pointer;
+
+  mat-icon {
+    width: 14px;
+    height: 14px;
+    font-size: 14px;
+  }
 }
 
 .spacer {
   flex: 1;
+}
+
+// ---- the Pages controls: quiet surfaces, rounded fields, the system's font ----
+
+.toolbar,
+.inspector {
+  background: var(--mat-sys-surface-container-low);
+  font: 12px/1.3 system-ui, sans-serif;
+}
+
+.toolbar {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 20px;
+  padding: 4px 12px;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+
+  .group {
+    display: flex;
+    gap: 2px;
+  }
+
+  button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 48px;
+    padding: 4px 6px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--mat-sys-on-surface-variant);
+    font: inherit;
+    font-size: 11px;
+    cursor: pointer;
+
+    &:hover:enabled {
+      background: var(--mat-sys-surface-container-highest);
+    }
+
+    &.on {
+      background: var(--mat-sys-surface-container-highest);
+      color: var(--mat-sys-primary);
+    }
+
+    &:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+  }
+
+  .name {
+    flex: 1 1 140px;
+    margin: 0;
+    font-weight: 600;
+    text-align: center;
+  }
+}
+
+.toolbar button,
+.inspector button {
+  &:focus-visible {
+    outline: 2px solid var(--mat-sys-primary);
+    outline-offset: -2px;
+  }
+}
+
+.inspector {
+  flex: 0 0 264px;
+  box-sizing: border-box;
+  overflow: auto;
+  border-left: 1px solid var(--mat-sys-outline-variant);
+
+  h2,
+  h3,
+  p {
+    margin: 0;
+    font: inherit;
+  }
+
+  h2,
+  h3 {
+    font-weight: 600;
+  }
+
+  h2 {
+    padding: 10px;
+    border-bottom: 1px solid var(--mat-sys-outline-variant);
+    text-align: center;
+  }
+
+  p {
+    padding: 12px 14px;
+    color: var(--mat-sys-on-surface-variant);
+  }
+
+  section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--mat-sys-outline-variant);
+  }
+
+  select,
+  input[type='text'],
+  .push,
+  .style-name,
+  .well {
+    box-sizing: border-box;
+    min-width: 0;
+    height: 26px;
+    padding: 0 8px;
+    border: 1px solid var(--mat-sys-outline-variant);
+    border-radius: 6px;
+    background: var(--mat-sys-surface);
+    color: var(--mat-sys-on-surface);
+    font: inherit;
+  }
+
+  select,
+  input[type='text'] {
+    width: 100%;
+  }
+
+  .push,
+  .well,
+  .style-name {
+    cursor: pointer;
+
+    &:hover:enabled {
+      border-color: var(--mat-sys-outline);
+    }
+
+    &:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+  }
+
+  .number {
+    flex: none;
+  }
+
+  .style-name {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 40px;
+
+    span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+
+    select {
+      width: 120px;
+    }
+  }
+
+  .pair {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(66px, 1fr));
+    gap: 8px;
+
+    &.even {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    &.end {
+      grid-template-columns: 1fr 76px;
+      align-items: end;
+    }
+  }
+
+  .well {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 0 2px 0 4px;
+
+    mat-icon {
+      width: 16px;
+      height: 16px;
+      font-size: 16px;
+    }
+  }
+
+  .color {
+    width: 34px;
+    height: 16px;
+    border-radius: 3px;
+    box-shadow: inset 0 0 0 1px var(--mat-sys-outline-variant);
+
+    // a line across an empty field: no color
+    &.none {
+      background: linear-gradient(to top right, transparent 47%, #d93025 47%, #d93025 53%, transparent 53%);
+    }
+  }
+}
+
+// one choice of a few, side by side
+.heads,
+.segment {
+  display: flex;
+
+  button {
+    flex: 1;
+    border: 0;
+    background: none;
+    color: var(--mat-sys-on-surface-variant);
+    font: inherit;
+    cursor: pointer;
+  }
+}
+
+.heads {
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+
+  button {
+    padding: 10px 4px;
+    text-transform: capitalize;
+
+    &[aria-selected='true'] {
+      color: var(--mat-sys-primary);
+      font-weight: 600;
+    }
+  }
+}
+
+.segment {
+  padding: 2px;
+  border-radius: 8px;
+  background: var(--mat-sys-surface-container-highest);
+
+  button {
+    height: 24px;
+    border-radius: 6px;
+
+    &[aria-selected='true'] {
+      background: var(--mat-sys-surface);
+      box-shadow: 0 1px 2px rgb(0 0 0 / 25%);
+      color: var(--mat-sys-on-surface);
+      font-weight: 600;
+    }
+  }
+
+  &.icons {
+    --mat-icon-button-state-layer-size: 24px;
+    --mat-icon-button-icon-size: 18px;
+  }
 }
 
 .menu-place {

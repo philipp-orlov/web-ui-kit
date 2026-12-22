@@ -571,6 +571,16 @@ export function editTable(state: EditorState, edit: TableEdit): EditorState | nu
   }
 }
 
+/** Sets the width of the selected columns, or the least height of the selected rows (0: as high as their text). */
+export function sizeCells(state: EditorState, { width, height }: { width?: number; height?: number }): EditorState | null {
+  const place = tableAt(state);
+  if (!place) return null;
+  const { index, table, rect } = place;
+  const columns = table.columns.map((w, c) => (width && c >= rect.left && c <= rect.right ? width : w));
+  const rows = table.rows.map((row, r) => (height !== undefined && r >= rect.top && r <= rect.bottom ? { ...row, height: height || undefined } : row));
+  return { ...state, doc: replaceBlock(state.doc, index, { ...table, columns, rows }) };
+}
+
 export function shadeCells(state: EditorState, shading: string | undefined): EditorState | null {
   const place = tableAt(state);
   if (!place) return null;

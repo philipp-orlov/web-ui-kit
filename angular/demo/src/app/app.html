@@ -1,34 +1,44 @@
-<aside>
-  <header>
-    <h1>Word editor</h1>
-    <ui-theme-toggle />
-  </header>
-  <p>One component of web-ui-kit. It opens and saves Word files in the browser; nothing is sent anywhere.</p>
-
-  <h2>Try it</h2>
-  <div class="actions">
-    <button mat-stroked-button type="button" (click)="loadSample()">Load the sample</button>
-    <button mat-stroked-button type="button" (click)="openOther()">Open another program's file</button>
-    <button mat-stroked-button type="button" (click)="roundTrip()">Save and read back</button>
-    <mat-slide-toggle [checked]="readonly()" (change)="readonly.set($event.checked)">Read only</mat-slide-toggle>
-  </div>
-  @if (message()) {
-    <p class="message" role="status">{{ message() }}</p>
-  }
-
-  <h2>What it can do</h2>
-  <ul>
-    @for (f of features; track f.title) {
-      <li>
-        <button type="button" (click)="show(f.title)">{{ f.title }}</button>
-        @for (line of f.how; track line) {
-          <span>{{ line }}</span>
-        }
-      </li>
-    }
-  </ul>
-</aside>
+<header>
+  <h1>Editor</h1>
+  <span class="message" role="status">{{ message() }}</span>
+  <mat-button-toggle-group aria-label="Controls" hideSingleSelectionIndicator [value]="controls()" (change)="controls.set($event.value)">
+    <mat-button-toggle value="pages">Pages</mat-button-toggle>
+    <mat-button-toggle value="word">Word</mat-button-toggle>
+  </mat-button-toggle-group>
+  <mat-slide-toggle [checked]="readonly()" (change)="readonly.set($event.checked)">Read only</mat-slide-toggle>
+  <button mat-stroked-button type="button" (click)="help()">Help</button>
+  <ui-theme-toggle />
+</header>
 
 <main>
-  <ui-word-editor [(document)]="document" [(fileName)]="fileName" [readonly]="readonly()" />
+  <ui-word-editor [controls]="controls()" [(document)]="document" [(fileName)]="fileName" [readonly]="readonly()" />
 </main>
+
+<ng-template #helpDialog>
+  <h2 mat-dialog-title>Word editor</h2>
+  <mat-dialog-content>
+    <p>One component of web-ui-kit. It opens and saves Word files in the browser; nothing is sent anywhere.</p>
+
+    <h3>Try it</h3>
+    <div class="actions">
+      <button mat-stroked-button type="button" mat-dialog-close (click)="loadSample()">Load the sample</button>
+      <button mat-stroked-button type="button" mat-dialog-close (click)="openOther()">Open another program's file</button>
+      <button mat-stroked-button type="button" mat-dialog-close (click)="roundTrip()">Save and read back</button>
+    </div>
+
+    <h3>What it can do</h3>
+    <ul>
+      @for (f of features; track f.title) {
+        <li>
+          <button type="button" mat-dialog-close (click)="show(f.title)">{{ f.title }}</button>
+          @for (line of f.how; track line) {
+            <span>{{ line }}</span>
+          }
+        </li>
+      }
+    </ul>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" mat-dialog-close>Close</button>
+  </mat-dialog-actions>
+</ng-template>

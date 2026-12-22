@@ -1,6 +1,6 @@
 # word-editor
 
-A small word processor in the manner of Microsoft Word. It reads and writes `.docx` files in the browser, with no server and
+A small word processor in the manner of Apple Pages or Microsoft Word. It reads and writes `.docx` files in the browser, with no server and
 no third-party library.
 
 ```html
@@ -22,11 +22,25 @@ The element fills its box: give it a height. The icons need the Material Icons f
 | --- | --- |
 | `document` (two-way) | The document, a `WordDocument`. It is plain data: keep it as JSON if you like. Every edit sets a new object. |
 | `fileName` (two-way) | The name that the file is saved under. |
-| `readonly` | Shows the pages without the ribbon. Text can be selected, copied and searched. |
+| `controls` | `'pages'` (the default) or `'word'`. See below. |
+| `readonly` | Shows the pages without the controls. Text can be selected, copied and searched. |
 | `save` | What Save does with `{ name, bytes }`. The default downloads the file. Return a promise to send it to a server; a rejection is shown. |
 | `opened` | A file was opened. `warnings` name the content that the editor does not keep. |
 | `open(data, name?)` | Shows a `.docx` file (a `Blob` or bytes). Rejects with a sentence for the person. |
 | `toDocx()` | The document as the bytes of a `.docx` file. |
+
+## Controls
+
+```html
+<ui-word-editor controls="word" />
+```
+
+| `controls` | What stands around the pages |
+| --- | --- |
+| `'pages'` | As in Apple Pages: a toolbar, and a panel beside the page. **Format** has Style and Layout for text, and tabs for the selected table, cell or picture. **Document** has Document (paper, orientation, margins) and Section (header, footer, page numbers). A second click on the button hides the panel. |
+| `'word'` | As in Microsoft Word: a ribbon with the tabs Home, Insert, Layout and Table. |
+
+Both edit the same document in the same way, and can be exchanged at any time.
 
 ## What it can do
 
@@ -35,7 +49,8 @@ The element fills its box: give it a height. The icons need the Material Icons f
 - Lists: bullets, numbers and outline numbers on nine levels.
 - Tables: merged cells, shading, borders, heading rows, and the mouse as in Word (below).
 - Pictures: inserted, pasted or dropped, resized by dragging, with a description.
-- Pages: paper size, orientation, margins, page breaks, header and footer with page numbers, zoom, print (or PDF).
+- Pages: paper size, orientation, margins, page breaks, header and footer with page numbers, print (or PDF).
+- Zoom: a slider, and a menu with 25% to 400%, Fit width and Fit page. A fitted page follows the size of the window.
 - Find and replace, undo and redo, copy and paste with Word and web pages, the browser's spell checker.
 
 | Keys (⌘ on a Mac) | |
@@ -81,7 +96,7 @@ where Word splits it. Printing splits them.
 
 ## Using the parts
 
-`@web-ui-kit/core/word` holds everything but the ribbon, without a framework: the document model, every edit as a function
+`@web-ui-kit/core/word` holds everything but the controls, without a framework: the document model, every edit as a function
 from one `EditorState` to the next, `readDocx` and `writeDocx`, and `WordEditor`, which puts the pages into any element.
 
 ## Demo

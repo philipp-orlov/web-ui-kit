@@ -6,7 +6,44 @@
   }
 </ng-template>
 
-@if (!readonly()) {
+<input #filePicker type="file" hidden accept=".docx" (change)="pickFile($event)" />
+<input #picturePicker type="file" hidden accept="image/*" (change)="pickPicture($event)" />
+
+<ng-template #well let-label="label" let-color="color" let-menu="menu">
+  <div class="row">
+    {{ label }}
+    <button type="button" class="well" [attr.aria-label]="label" [matMenuTriggerFor]="menu" [matMenuTriggerRestoreFocus]="false">
+      <span class="color" [class.none]="!color" [style.background-color]="color"></span><mat-icon>unfold_more</mat-icon>
+    </button>
+  </div>
+</ng-template>
+
+@if (!readonly() && controls() === 'pages') {
+  <div class="toolbar" role="toolbar" aria-label="Document" (mousedown)="keepFocus($event)">
+    <div class="group">
+      <button type="button" aria-label="New" (click)="newFile()"><mat-icon>note_add</mat-icon>New</button>
+      <button type="button" aria-label="Open" (click)="filePicker.click()"><mat-icon>folder_open</mat-icon>Open</button>
+      <button type="button" class="save" aria-label="Save" [disabled]="busy()" (click)="saveFile()"><mat-icon>save</mat-icon>Save</button>
+      <button type="button" aria-label="Print" (click)="print()"><mat-icon>print</mat-icon>Print</button>
+      <button type="button" aria-label="Undo" [disabled]="!history().undo" (click)="undo()"><mat-icon>undo</mat-icon>Undo</button>
+      <button type="button" aria-label="Redo" [disabled]="!history().redo" (click)="redo()"><mat-icon>redo</mat-icon>Redo</button>
+    </div>
+    <input class="name" aria-label="File name" spellcheck="false" [value]="fileName()" (change)="fileName.set($any($event.target).value)" />
+    <div class="group">
+      <button type="button" [matMenuTriggerFor]="insertMenu" [matMenuTriggerRestoreFocus]="false"><mat-icon>add_box</mat-icon>Insert</button>
+      <button type="button" [disabled]="!!info().table" [matMenuTriggerFor]="tableMenu" [matMenuTriggerRestoreFocus]="false"><mat-icon>grid_on</mat-icon>Table</button>
+      <button type="button" (click)="picturePicker.click()"><mat-icon>image</mat-icon>Picture</button>
+      <button type="button" (click)="editLink()"><mat-icon>link</mat-icon>Link</button>
+      <button type="button" aria-label="Find and replace" (click)="openFind()"><mat-icon>search</mat-icon>Find</button>
+    </div>
+    <div class="group">
+      <button type="button" [class.on]="panel() === 'format'" [attr.aria-pressed]="panel() === 'format'" (click)="togglePanel('format')"><mat-icon>format_paint</mat-icon>Format</button>
+      <button type="button" [class.on]="panel() === 'document'" [attr.aria-pressed]="panel() === 'document'" (click)="togglePanel('document')"><mat-icon>description</mat-icon>Document</button>
+    </div>
+  </div>
+}
+
+@if (!readonly() && controls() === 'word') {
   <div class="ribbon" (mousedown)="keepFocus($event)">
     <div class="bar">
       <button mat-icon-button type="button" aria-label="New" matTooltip="New" (click)="newFile()"><mat-icon>note_add</mat-icon></button>
@@ -26,8 +63,6 @@
         }
       </div>
       <input class="name" aria-label="File name" spellcheck="false" [value]="fileName()" (change)="fileName.set($any($event.target).value)" />
-      <input #filePicker type="file" hidden accept=".docx" (change)="pickFile($event)" />
-      <input #picturePicker type="file" hidden accept="image/*" (change)="pickPicture($event)" />
     </div>
 
     <div class="tools" role="tabpanel">
@@ -120,7 +155,196 @@
   </div>
 }
 
-<div #canvas class="canvas"></div>
+<div class="body">
+  <div #canvas class="canvas"></div>
+  @if (!readonly() && controls() === 'pages' && panel()) {
+    <div class="inspector" role="complementary" [attr.aria-label]="panel() === 'format' ? 'Format' : 'Document'" (mousedown)="keepFocus($event)">
+      @if (panel() === 'format') {
+        @if (formatTabs().length > 1) {
+          <div class="heads" role="tablist" aria-label="Format">
+            @for (t of formatTabs(); track t) {
+              <button type="button" role="tab" [attr.aria-selected]="formatTab() === t" (click)="chooseTab(t)">{{ t === 'image' ? 'picture' : t }}</button>
+            }
+          </div>
+        } @else {
+          <h2>Text</h2>
+        }
+        @switch (formatTab()) {
+          @case ('text') {
+            <section>
+              <button type="button" class="style-name" aria-label="Paragraph style" [matMenuTriggerFor]="styleMenu" [matMenuTriggerRestoreFocus]="false">
+                <span [style]="look(info().style)">{{ styleName() }}</span><mat-icon>expand_more</mat-icon>
+              </button>
+              <div class="segment" role="tablist" aria-label="Text">
+                <button type="button" role="tab" [attr.aria-selected]="textTab() === 'style'" (click)="textTab.set('style')">Style</button>
+                <button type="button" role="tab" [attr.aria-selected]="textTab() === 'layout'" (click)="textTab.set('layout')">Layout</button>
+              </div>
+            </section>
+            @if (textTab() === 'style') {
+              <section>
+                <h3>Font</h3>
+                <select aria-label="Font" (change)="setTextStyle({ font: $any($event.target).value })">
+                  @if (!info().text.font) {
+                    <option selected hidden value="">Several fonts</option>
+                  }
+                  @for (f of fontChoices(); track f) {
+                    <option [value]="f" [selected]="f === info().text.font">{{ f }}</option>
+                  }
+                </select>
+                <div class="pair end">
+                  <div class="segment icons"><ng-container [ngTemplateOutlet]="tools" [ngTemplateOutletContext]="{ $implicit: textTools.slice(0, 4) }" /></div>
+                  <ui-word-number label="Size" [min]="1" [max]="400" [value]="info().text.size" (valueChange)="sizeText($event)" />
+                </div>
+                <div class="segment icons"><ng-container [ngTemplateOutlet]="tools" [ngTemplateOutletContext]="{ $implicit: textTools.slice(4) }" /></div>
+                <ng-container [ngTemplateOutlet]="well" [ngTemplateOutletContext]="{ label: 'Text color', color: info().text.color ?? '#000000', menu: colorMenu }" />
+                <ng-container [ngTemplateOutlet]="well" [ngTemplateOutletContext]="{ label: 'Highlight', color: info().text.highlight, menu: highlightMenu }" />
+              </section>
+              <section>
+                <h3>Alignment</h3>
+                <div class="segment icons"><ng-container [ngTemplateOutlet]="tools" [ngTemplateOutletContext]="{ $implicit: alignTools }" /></div>
+                <div class="segment icons"><ng-container [ngTemplateOutlet]="tools" [ngTemplateOutletContext]="{ $implicit: indentTools }" /></div>
+              </section>
+              <section>
+                <label class="row">
+                  <h3>Spacing</h3>
+                  <select aria-label="Line spacing" (change)="setFormat({ lineHeight: +$any($event.target).value })">
+                    @if (!lineHeights.includes(info().format.lineHeight ?? 1)) {
+                      <option selected hidden value="">{{ info().format.lineHeight }}</option>
+                    }
+                    @for (h of lineHeights; track h) {
+                      <option [value]="h" [selected]="h === (info().format.lineHeight ?? 1)">{{ h }}</option>
+                    }
+                  </select>
+                </label>
+                <div class="pair">
+                  <ui-word-number label="Before paragraph" [value]="info().format.spaceBefore ?? 0" (valueChange)="format({ spaceBefore: $event })" />
+                  <ui-word-number label="After paragraph" [value]="info().format.spaceAfter ?? 0" (valueChange)="format({ spaceAfter: $event })" />
+                </div>
+              </section>
+              <section>
+                <label class="row">
+                  <h3>Bullets &amp; lists</h3>
+                  <select aria-label="Bullets and lists" (change)="chooseList($any($event.target).value)">
+                    @if (info().list === 'other') {
+                      <option selected hidden value="other">Other</option>
+                    }
+                    <option value="" [selected]="!info().list">None</option>
+                    @for (p of bulletPresets.concat(numberPresets); track p.preset) {
+                      <option [value]="p.preset" [selected]="p.preset === info().list">{{ p.label }}</option>
+                    }
+                  </select>
+                </label>
+                @if (isNumber()) {
+                  <button type="button" class="push" (click)="restartNumbering()">Start again from here</button>
+                }
+              </section>
+            } @else {
+              <section>
+                <h3>Indents</h3>
+                <div class="pair">
+                  <ui-word-number label="First" unit="in" [min]="-720" [value]="info().format.indentFirst ?? 0" (valueChange)="format({ indentFirst: $event })" />
+                  <ui-word-number label="Left" unit="in" [value]="info().format.indentLeft ?? 0" (valueChange)="format({ indentLeft: $event })" />
+                  <ui-word-number label="Right" unit="in" [value]="info().format.indentRight ?? 0" (valueChange)="format({ indentRight: $event })" />
+                </div>
+              </section>
+              <section>
+                <h3>Paragraph borders &amp; background</h3>
+                <ng-container [ngTemplateOutlet]="well" [ngTemplateOutletContext]="{ label: 'Background', color: info().format.shading, menu: shadingMenu }" />
+                <label><input type="checkbox" [checked]="!!info().format.borderBottom" (change)="setFormat({ borderBottom: $any($event.target).checked })" /> Line below</label>
+              </section>
+            }
+          }
+          @case ('table') {
+            <section>
+              <h3>Rows &amp; columns</h3>
+              <div class="segment icons"><ng-container [ngTemplateOutlet]="tools" [ngTemplateOutletContext]="{ $implicit: tableTools[0] }" /></div>
+              <button type="button" class="push" [matMenuTriggerFor]="deleteMenu" [matMenuTriggerRestoreFocus]="false">Delete…</button>
+              <label><input type="checkbox" [checked]="!!info().table?.table?.rows?.[0]?.header" (change)="editTable('headerRow')" /> Repeat heading row on every page</label>
+            </section>
+            <section>
+              <h3>Table outline</h3>
+              <ng-container [ngTemplateOutlet]="well" [ngTemplateOutletContext]="{ label: 'Borders', color: info().table?.table?.border, menu: borderMenu }" />
+            </section>
+            <section>
+              <h3>Row &amp; column size</h3>
+              <div class="pair">
+                <ui-word-number label="Height" unit="in" placeholder="Fit" [value]="rowHeight()" (valueChange)="sizeCells({ height: $event })" />
+                <ui-word-number label="Width" unit="in" [min]="18" [value]="info().table?.table?.columns?.[info().table!.rect.left]" (valueChange)="sizeCells({ width: $event })" />
+              </div>
+              <button type="button" class="push" (click)="editTable('evenColumns')">Distribute columns evenly</button>
+            </section>
+          }
+          @case ('cell') {
+            <section>
+              <h3>Fill</h3>
+              <ng-container [ngTemplateOutlet]="well" [ngTemplateOutletContext]="{ label: 'Cell color', color: info().table?.shading, menu: cellMenu }" />
+            </section>
+            <section>
+              <button type="button" class="push" [disabled]="!severalCells()" (click)="editTable('merge')">Merge cells</button>
+              <button type="button" class="push" [disabled]="!info().table?.merged" (click)="editTable('split')">Unmerge cells</button>
+            </section>
+          }
+          @case ('image') {
+            <section>
+              <h3>Size</h3>
+              <div class="pair">
+                <ui-word-number label="Width" unit="in" [min]="7.2" [value]="info().image?.width" (valueChange)="sizePicture({ width: $event })" />
+                <ui-word-number label="Height" unit="in" [min]="7.2" [value]="info().image?.height" (valueChange)="sizePicture({ height: $event })" />
+              </div>
+            </section>
+            <section>
+              <h3>Description</h3>
+              <input type="text" aria-label="Description" placeholder="For those who cannot see it" [value]="info().image?.alt ?? ''" (change)="describePicture($any($event.target).value)" />
+            </section>
+          }
+        }
+      } @else {
+        <div class="heads" role="tablist" aria-label="Document">
+          <button type="button" role="tab" [attr.aria-selected]="documentTab() === 'document'" (click)="documentTab.set('document')">Document</button>
+          <button type="button" role="tab" [attr.aria-selected]="documentTab() === 'section'" (click)="documentTab.set('section')">Section</button>
+        </div>
+        @if (documentTab() === 'document') {
+          <section>
+            <h3>Paper size</h3>
+            <select aria-label="Paper size" (change)="paper($any($event.target).value)">
+              @if (!knownPaper()) {
+                <option selected hidden value="">Custom</option>
+              }
+              @for (p of paperNames; track p) {
+                <option [value]="p" [selected]="isPaper(p)">{{ p }}</option>
+              }
+            </select>
+          </section>
+          <section>
+            <h3>Page orientation</h3>
+            <div class="segment icons"><ng-container [ngTemplateOutlet]="tools" [ngTemplateOutletContext]="{ $implicit: orientationTools }" /></div>
+          </section>
+          <section>
+            <h3>Document margins</h3>
+            <div class="pair even">
+              @for (side of marginSides; track side) {
+                <ui-word-number [label]="side" unit="in" [max]="widestMargin(side)" [value]="margin(side)" (valueChange)="setMargin(side, $event)" />
+              }
+            </div>
+          </section>
+        } @else {
+          @for (b of banners; track b.where) {
+            <section>
+              <h3>{{ b.title }}</h3>
+              @for (place of bannerPlaces; track place; let i = $index) {
+                <div class="row">
+                  <input #part type="text" [attr.aria-label]="b.title + ', ' + place.toLowerCase()" [placeholder]="place" [value]="bannerPart(b.where, i)" (change)="setBannerPart(b.where, i, part.value)" />
+                  <button type="button" class="push number" [attr.aria-label]="'Insert page number: ' + b.title.toLowerCase() + ', ' + place.toLowerCase()" matTooltip="Insert page number" (click)="setBannerPart(b.where, i, part.value + '{page}')">#</button>
+                </div>
+              }
+            </section>
+          }
+          <p>{{ '{page}' }} stands for the page number and {{ '{pages}' }} for the number of pages. The document has one section: these hold for every page.</p>
+        }
+      }
+    </div>
+  }
+</div>
 
 <div class="status">
   <span class="pages">{{ pages() }} {{ pages() === 1 ? 'page' : 'pages' }}</span>
@@ -133,10 +357,26 @@
   @if (!readonly()) {
     <label><input type="checkbox" [checked]="spellcheck()" (change)="spellcheck.set(!spellcheck())" /> Check spelling</label>
   }
-  <input type="range" aria-label="Zoom" min="50" max="200" step="10" [value]="zoom()" (input)="zoom.set(+$any($event.target).value)" />
-  <button type="button" class="percent" title="Back to 100%" (click)="zoom.set(100)">{{ zoom() }}%</button>
+  <input type="range" aria-label="Zoom" min="25" max="400" step="5" [value]="zoom()" (input)="zoomChoice.set(+$any($event.target).value)" />
+  <button type="button" class="percent" aria-label="Choose the zoom" [matMenuTriggerFor]="zoomMenu" [matMenuTriggerRestoreFocus]="false">{{ zoom() }}%<mat-icon>unfold_more</mat-icon></button>
 </div>
 
+<mat-menu #zoomMenu>
+  @for (z of zooms; track z) {
+    <button mat-menu-item class="compact" (click)="setZoom(z)"><mat-icon>{{ zoomChoice() === z ? 'check' : '' }}</mat-icon>{{ z }}%</button>
+  }
+  <button mat-menu-item class="compact" (click)="setZoom('width')"><mat-icon>{{ zoomChoice() === 'width' ? 'check' : '' }}</mat-icon>Fit width</button>
+  <button mat-menu-item class="compact" (click)="setZoom('page')"><mat-icon>{{ zoomChoice() === 'page' ? 'check' : '' }}</mat-icon>Fit page</button>
+</mat-menu>
+<mat-menu #styleMenu>
+  @for (s of styles(); track s.value) {
+    <button mat-menu-item (click)="setStyle(s.value)"><mat-icon>{{ info().style === s.value ? 'check' : '' }}</mat-icon><span [style]="look(s.value)">{{ s.label }}</span></button>
+  }
+</mat-menu>
+<mat-menu #insertMenu>
+  <button mat-menu-item [disabled]="!!info().table" (click)="pageBreak()"><mat-icon>insert_page_break</mat-icon>Page break</button>
+  <button mat-menu-item (click)="rule()"><mat-icon>horizontal_rule</mat-icon>Line</button>
+</mat-menu>
 <mat-menu #colorMenu><ui-word-colors [colors]="textColors" [value]="info().text.color" (pick)="setTextStyle({ color: $event })" /></mat-menu>
 <mat-menu #highlightMenu><ui-word-colors none="No highlight" [colors]="highlightColors" [value]="info().text.highlight" (pick)="setTextStyle({ highlight: $event })" /></mat-menu>
 <mat-menu #shadingMenu><ui-word-colors none="No shading" [colors]="fillColors" [value]="info().format.shading" (pick)="setFormat({ shading: $event })" /></mat-menu>

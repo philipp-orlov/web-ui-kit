@@ -61,7 +61,7 @@ export function sampleDocument(): WordDocument {
       paragraph('They can be centered,', 'Normal', { format: { align: 'center' } }),
       paragraph('stand at the right,', 'Normal', { format: { align: 'right' } }),
       paragraph('or be justified, so that both edges of the text are straight. A longer paragraph shows this best, because only a full line is stretched to the width of the page, and the last one never is.', 'Normal', { format: { align: 'justify' } }),
-      paragraph('This one has an indent, one and a half line spacing and a shaded background. The spacing menu also adds or removes the space before and after a paragraph.', 'Normal', { format: { indentLeft: 36, lineHeight: 1.5, shading: '#e2efd9' } }),
+      paragraph('This one has an indent, one and a half line spacing and a shaded background. The spacing controls also change the space before and after a paragraph.', 'Normal', { format: { indentLeft: 36, lineHeight: 1.5, shading: '#e2efd9' } }),
       paragraph([], 'Normal', { format: { borderBottom: true } }),
 
       h1('Styles'),
@@ -96,7 +96,7 @@ export function sampleDocument(): WordDocument {
       p('A link can lead to ', s('a web page', { link: 'https://en.wikipedia.org/wiki/Office_Open_XML' }), ' or to ', s('an e-mail address', { link: 'mailto:someone@example.com' }), '. Hold Ctrl, or ⌘ on a Mac, and click to follow it.'),
 
       paragraph('Pages', 'Heading1', { pageBreakBefore: true }),
-      p('This heading starts a new page. The Layout tab sets the paper size, the orientation and the margins of the document. The header and the footer, with the page number and the number of pages, stand on every page.'),
+      p('This heading starts a new page. The Document panel, or the Layout tab of the Word controls, sets the paper size, the orientation and the margins. The header and the footer, with the page number and the number of pages, stand on every page.'),
 
       h1('Find and replace'),
       p('Find the word cat in this line: cat, Cat, concatenate. Match case leaves out the second, and Whole words the last.'),

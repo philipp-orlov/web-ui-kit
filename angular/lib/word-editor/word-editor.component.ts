@@ -36,6 +36,7 @@ import {
   isCollapsed,
   linkSelection,
   readDocx,
+  removeList,
   replaceMatches,
   restartNumbering,
   safeLink,
@@ -47,6 +48,7 @@ import {
   setStyle,
   setTableBorder,
   shadeCells,
+  sizeCells,
   startState,
   toPlainText,
   toggleList,
@@ -57,13 +59,17 @@ import {
 
 import { ColorsComponent, FILL_COLORS, TEXT_COLORS } from './colors.component';
 import { Field, FieldsData, FieldsDialogComponent } from './fields-dialog.component';
+import { NumberComponent } from './number.component';
 
 export interface WordFile {
   name: string;
   bytes: Uint8Array;
 }
 
-/** A button of the ribbon. */
+/** `pages`: a toolbar and the Format and Document panels beside the page, as in Apple Pages. `word`: a ribbon with tabs, as in Microsoft Word. */
+export type WordControls = 'pages' | 'word';
+
+/** A button of the ribbon, the toolbar or a panel. */
 interface Tool {
   icon: string;
   label: string;
@@ -73,6 +79,9 @@ interface Tool {
 }
 
 type Tab = 'home' | 'insert' | 'layout' | 'table';
+type FormatTab = 'table' | 'cell' | 'image' | 'text';
+
+type MarginSide = 'Top' | 'Bottom' | 'Left' | 'Right';
 
 const INCH = 72;
 const inches = (points: number): string => String(Math.round((points / INCH) * 100) / 100);
@@ -80,14 +89,14 @@ const MAC = typeof navigator !== 'undefined' && /mac/i.test(navigator.platform);
 const keys = (rest: string): string => (MAC ? `⌘${rest.replace('Shift+', '⇧').replace('Alt+', '⌥')}` : `Ctrl+${rest}`);
 
 /**
- * A word processor on pages of paper, in the manner of Microsoft Word: text and paragraph formatting, styles, lists, tables,
+ * A word processor on pages of paper, in the manner of Apple Pages or Microsoft Word: text and paragraph formatting, styles, lists, tables,
  * pictures, links, headers and footers, find and replace. Opens and saves .docx files in the browser; no server is needed.
  *
  * The element fills its box: give it a height. The document is plain data (`WordDocument`) and binds both ways.
  */
 @Component({
   selector: 'ui-word-editor',
-  imports: [ColorsComponent, ComboComponent, MatButtonModule, MatIconModule, MatMenuModule, MatTooltipModule, NgTemplateOutlet, SelectComponent],
+  imports: [ColorsComponent, ComboComponent, MatButtonModule, MatIconModule, MatMenuModule, MatTooltipModule, NgTemplateOutlet, NumberComponent, SelectComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './word-editor.component.html',
   styleUrl: './word-editor.component.scss',
@@ -98,6 +107,8 @@ export class WordEditorComponent {
   readonly document = model<WordDocument>(createDocument());
   /** The name that the file is saved under. */
   readonly fileName = model('Document.docx');
+  /** The set of controls around the pages. */
+  readonly controls = input<WordControls>('pages');
   /** Shows the pages without the means to change them. */
   readonly readonly = input(false);
   /** What Save does with the finished file. The default downloads it; an application may send it to a server. A rejection is shown to the person. */
@@ -106,10 +117,31 @@ export class WordEditorComponent {
   readonly opened = output<{ name: string; warnings: string[] }>();
 
   protected readonly tab = signal<Tab>('home');
+  /** The panel beside the page, with the Pages controls. */
+  protected readonly panel = signal<'format' | 'document' | null>('format');
+  protected readonly textTab = signal<'style' | 'layout'>('style');
+  protected readonly documentTab = signal<'document' | 'section'>('document');
+  /** What the Format panel can show depends on the selection; the choice is kept for the next table. */
+  protected readonly formatTabs = computed((): FormatTab[] => (this.info().image ? ['image', 'text'] : this.info().table ? ['table', 'cell', 'text'] : ['text']));
+  private readonly chosenTab = signal<FormatTab>('table');
+  protected readonly formatTab = computed(() => (this.formatTabs().includes(this.chosenTab()) ? this.chosenTab() : this.formatTabs()[0]));
   protected readonly busy = signal(false);
   protected readonly problem = signal<string | null>(null);
   protected readonly losses = signal<string[]>([]);
-  protected readonly zoom = signal(100);
+  protected readonly zooms = [25, 50, 75, 100, 125, 150, 200, 300, 400];
+  /** A percentage, or what the page is to fit into: then it follows the size of the window and of the paper. */
+  protected readonly zoomChoice = signal<number | 'width' | 'page'>(100);
+  /** The room for the pages, in pixels. */
+  private readonly room = signal({ width: 0, height: 0 });
+  protected readonly zoom = computed(() => {
+    const choice = this.zoomChoice();
+    if (typeof choice === 'number') return choice;
+    const { page } = this.document();
+    const { width, height } = this.room();
+    const across = (width * INCH) / 96 / page.width;
+    const fit = choice === 'width' ? across : Math.min(across, (height * INCH) / 96 / page.height);
+    return Math.min(Math.max(Math.floor(fit * 100), 25), 400);
+  });
   protected readonly spellcheck = signal(true);
   protected readonly pages = signal(1);
   protected readonly history = signal({ undo: false, redo: false });
@@ -131,6 +163,9 @@ export class WordEditorComponent {
   protected readonly highlightColors = Object.values(HIGHLIGHTS);
   protected readonly textColors = TEXT_COLORS;
   protected readonly fillColors = FILL_COLORS;
+  protected readonly marginSides: MarginSide[] = ['Top', 'Bottom', 'Left', 'Right'];
+  protected readonly banners = [{ where: 'header', title: 'Header' }, { where: 'footer', title: 'Footer' }] as const;
+  protected readonly bannerPlaces = ['Left', 'Center', 'Right'];
   protected readonly paperNames = Object.keys(PAPER) as (keyof typeof PAPER)[];
   protected readonly tableSizes = Array.from({ length: 48 }, (_, i) => ({ rows: Math.floor(i / 8) + 1, columns: (i % 8) + 1 }));
   protected readonly tableSize = signal({ rows: 0, columns: 0 });
@@ -148,6 +183,8 @@ export class WordEditorComponent {
     const own = Object.values(this.document().styles).flatMap(s => s.text.font ?? []);
     return [...new Set([...known, ...own])].sort();
   });
+  /** The fonts to choose from, with the one in use. */
+  protected readonly fontChoices = computed(() => [...new Set([...this.fonts(), ...(this.info().text.font ? [this.info().text.font!] : [])])]);
   protected readonly styles = computed(() => Object.entries(this.document().styles).map(([value, { name }]) => ({ value, label: name.charAt(0).toUpperCase() + name.slice(1) })));
 
   protected readonly textTools: Tool[] = [
@@ -168,6 +205,10 @@ export class WordEditorComponent {
   protected readonly indentTools: Tool[] = [
     { icon: 'format_indent_decrease', label: 'Decrease indent', run: () => this.run(s => indent(s, -1)) },
     { icon: 'format_indent_increase', label: 'Increase indent', run: () => this.run(s => indent(s, 1)) },
+  ];
+  protected readonly orientationTools: Tool[] = [
+    { icon: 'crop_portrait', label: 'Portrait', run: () => this.landscape(false), on: () => this.document().page.width <= this.document().page.height },
+    { icon: 'crop_landscape', label: 'Landscape', run: () => this.landscape(true), on: () => this.document().page.width > this.document().page.height },
   ];
   protected readonly tableTools: Tool[][] = [
     [
@@ -193,6 +234,7 @@ export class WordEditorComponent {
   private readonly dialog = inject(MatDialog);
   /** Made once the pages' element is there. */
   private readonly editor = signal<WordEditor | null>(null);
+  private resizes?: ResizeObserver;
 
   constructor() {
     afterNextRender(() => {
@@ -202,11 +244,17 @@ export class WordEditorComponent {
         onFile: file => void this.openFile(file),
         onTableMenu: (x, y) => this.openTableMenu(x, y),
       });
+      // the content box: without the space around the pages
+      this.resizes = new ResizeObserver(([{ contentRect: { width, height } }]) => this.room.set({ width, height }));
+      this.resizes.observe(this.canvas().nativeElement);
       this.kept.set(this.document());
       this.editor.set(editor);
       this.update();
     });
-    inject(DestroyRef).onDestroy(() => this.editor()?.dispose());
+    inject(DestroyRef).onDestroy(() => {
+      this.resizes?.disconnect();
+      this.editor()?.dispose();
+    });
     effect(() => {
       const editor = this.editor();
       const document = this.document();
@@ -269,6 +317,8 @@ export class WordEditorComponent {
   }
 
   protected async saveFile(): Promise<void> {
+    // what is still being typed into a field belongs to the file
+    if (document.activeElement instanceof HTMLInputElement) document.activeElement.blur();
     await this.work(async () => {
       const document = this.document();
       await this.save()({ name: /\.docx$/i.test(this.fileName()) ? this.fileName() : `${this.fileName() || 'Document'}.docx`, bytes: await writeDocx(document) });
@@ -322,6 +372,11 @@ export class WordEditorComponent {
     this.focusSoon();
   }
 
+  /** For a field that is still being used: the focus stays in it. */
+  protected apply(command: Command): void {
+    this.editor()?.run(command);
+  }
+
   protected undo(): void {
     this.editor()?.undo();
     this.focusSoon();
@@ -337,9 +392,9 @@ export class WordEditorComponent {
     setTimeout(() => this.editor()?.focus());
   }
 
-  /** A press on a button must not take the selection out of the text. */
+  /** A press on a button must not take the selection out of the text; but it does end the typing in a field, which then takes effect. */
   protected keepFocus(event: Event): void {
-    if (!(event.target as Element).closest('input, mat-select, .find')) event.preventDefault();
+    if (!(document.activeElement instanceof HTMLInputElement) && !(event.target as Element).closest('input, select, mat-select, .find')) event.preventDefault();
   }
 
   protected setTextStyle = (style: Parameters<typeof applyTextStyle>[1]): void => this.run(s => applyTextStyle(s, style));
@@ -348,6 +403,10 @@ export class WordEditorComponent {
   protected setSize(value: string): void {
     const size = Math.round(parseFloat(value) * 2) / 2;
     if (size >= 1 && size <= 400) this.setTextStyle({ size });
+  }
+
+  protected sizeText(size: number): void {
+    this.apply(s => applyTextStyle(s, { size: Math.round(size * 2) / 2 }));
   }
 
   protected setStyle(style: string): void {
@@ -366,8 +425,17 @@ export class WordEditorComponent {
     return this.numberPresets.some(p => p.preset === this.info().list);
   }
 
+  /** From the Pages list of bullets and numbers; '' is none. */
+  protected chooseList(preset: string): void {
+    this.run(s => (preset ? toggleList(s, preset as ListPreset) : removeList(s)));
+  }
+
   protected restartNumbering(): void {
     this.run(restartNumbering);
+  }
+
+  protected format(format: Parameters<typeof applyFormat>[1]): void {
+    this.apply(s => applyFormat(s, format));
   }
 
   protected toggleSpace(side: 'spaceBefore' | 'spaceAfter'): void {
@@ -396,6 +464,15 @@ export class WordEditorComponent {
     this.run(s => editTable(s, edit));
   }
 
+  protected rowHeight(): number | undefined {
+    const place = this.info().table;
+    return place?.table.rows[place.rect.top].height;
+  }
+
+  protected sizeCells(size: { width?: number; height?: number }): void {
+    this.apply(s => sizeCells(s, size));
+  }
+
   protected shade(color: string | undefined): void {
     this.run(s => shadeCells(s, color));
   }
@@ -417,6 +494,10 @@ export class WordEditorComponent {
     return Math.abs(Math.min(width, height) - PAPER[name].width) < 1 && Math.abs(Math.max(width, height) - PAPER[name].height) < 1;
   }
 
+  protected knownPaper(): boolean {
+    return this.paperNames.some(name => this.isPaper(name));
+  }
+
   protected landscape(on: boolean): void {
     const { page } = this.document();
     if (page.width > page.height !== on) this.run(s => setPage(s, { ...page, width: page.height, height: page.width }));
@@ -425,6 +506,22 @@ export class WordEditorComponent {
   protected margins(vertical: number, horizontal: number): void {
     const { page } = this.document();
     this.run(s => setPage(s, { ...page, marginTop: vertical * INCH, marginBottom: vertical * INCH, marginLeft: horizontal * INCH, marginRight: horizontal * INCH }));
+  }
+
+  protected margin(side: MarginSide): number {
+    return this.document().page[`margin${side}`];
+  }
+
+  /** An inch has to be left for the text. */
+  protected widestMargin(side: MarginSide): number {
+    const { page } = this.document();
+    const across = side === 'Left' || side === 'Right';
+    const other = this.margin(({ Left: 'Right', Right: 'Left', Top: 'Bottom', Bottom: 'Top' } as const)[side]);
+    return Math.max((across ? page.width : page.height) - other - INCH, 0);
+  }
+
+  protected setMargin(side: MarginSide, value: number): void {
+    this.apply(s => setPage(s, { ...s.doc.page, [`margin${side}`]: value }));
   }
 
   protected async customMargins(): Promise<void> {
@@ -457,7 +554,29 @@ export class WordEditorComponent {
     if (values) this.run(s => setBanner(s, where, bannerOf(values['left'], values['center'], values['right'])));
   }
 
+  protected bannerPart(where: 'header' | 'footer', part: number): string {
+    return bannerParts(this.document()[where])[part];
+  }
+
+  protected setBannerPart(where: 'header' | 'footer', part: number, value: string): void {
+    const parts = bannerParts(this.document()[where]);
+    parts[part] = value;
+    this.apply(s => setBanner(s, where, bannerOf(...parts)));
+  }
+
   // ---- links and pictures ----
+
+  /** The height follows the width, and the width the height. */
+  protected sizePicture(size: { width?: number; height?: number }): void {
+    const image = this.info().image;
+    if (!image) return;
+    const by = size.width ? size.width / image.width : size.height! / image.height;
+    this.apply(s => updateImage(s, { width: image.width * by, height: image.height * by }));
+  }
+
+  protected describePicture(alt: string): void {
+    this.apply(s => updateImage(s, { alt: alt || undefined }));
+  }
 
   protected async editLink(): Promise<void> {
     const editor = this.editor();
@@ -555,6 +674,36 @@ export class WordEditorComponent {
     if (match) this.editor()?.showMatch(match);
   }
 
+  protected setZoom(zoom: number | 'width' | 'page'): void {
+    this.zoomChoice.set(zoom);
+    this.focusSoon();
+  }
+
+  // ---- the panels of the Pages controls ----
+
+  protected togglePanel(panel: 'format' | 'document'): void {
+    this.panel.update(shown => (shown === panel ? null : panel));
+  }
+
+  protected chooseTab(tab: FormatTab): void {
+    this.chosenTab.set(tab);
+  }
+
+  /** A style's name is written in the style itself. */
+  protected look(style: string | undefined): Record<string, string> {
+    const { text } = this.document().styles[style ?? ''] ?? { text: {} };
+    return {
+      'font-family': `"${text.font ?? ''}", sans-serif`,
+      'font-size': `${Math.min(text.size ?? 11, 20) + 2}px`,
+      'font-weight': text.bold ? 'bold' : 'normal',
+      'font-style': text.italic ? 'italic' : 'normal',
+    };
+  }
+
+  protected styleName(): string {
+    return this.styles().find(s => s.value === this.info().style)?.label ?? 'Several styles';
+  }
+
   // ---- state ----
 
   private update(): void {
@@ -567,7 +716,7 @@ export class WordEditorComponent {
     if (this.tab() === 'table' && !this.info().table) this.tab.set('home');
   }
 
-  private severalCells(): boolean {
+  protected severalCells(): boolean {
     const rect = this.info().table?.rect;
     return !!rect && (rect.top !== rect.bottom || rect.left !== rect.right);
   }

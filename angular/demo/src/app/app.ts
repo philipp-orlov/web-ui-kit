@@ -1,18 +1,20 @@
 // Copyright (c) 2026 Philipp Orlov
 
-import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, TemplateRef, inject, signal, viewChild } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { ThemeToggleComponent } from '@web-ui-kit/angular/theme';
-import { WordEditorComponent } from '@web-ui-kit/angular/word-editor';
+import { WordControls, WordEditorComponent } from '@web-ui-kit/angular/word-editor';
 
 import { FEATURES } from './features';
 import { sampleDocument } from './sample-document';
 
-/** The word editor beside a list of what it can do. */
+/** The word editor, with a help dialog of what it can do. */
 @Component({
   selector: 'app-root',
-  imports: [MatButtonModule, MatSlideToggleModule, ThemeToggleComponent, WordEditorComponent],
+  imports: [MatButtonModule, MatButtonToggleModule, MatDialogModule, MatSlideToggleModule, ThemeToggleComponent, WordEditorComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './app.html',
   styleUrl: './app.scss',
@@ -21,9 +23,16 @@ export class App {
   protected readonly features = FEATURES;
   protected readonly document = signal(sampleDocument());
   protected readonly fileName = signal('Sample.docx');
+  protected readonly controls = signal<WordControls>('pages');
   protected readonly readonly = signal(false);
   protected readonly message = signal('');
   private readonly editor = viewChild.required(WordEditorComponent);
+  private readonly helpDialog = viewChild.required<TemplateRef<unknown>>('helpDialog');
+  private readonly dialog = inject(MatDialog);
+
+  protected help(): void {
+    this.dialog.open(this.helpDialog(), { width: '720px', maxWidth: '95vw' });
+  }
 
   protected show(title: string): void {
     const headings = [...document.querySelectorAll('.ui-word-content h1')];
