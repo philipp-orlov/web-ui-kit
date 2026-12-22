@@ -4,7 +4,7 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
 
 /** The colors of a menu: none, a palette, and any other through the browser's color field. */
 @Component({
-  selector: 'ui-text-editor-colors',
+  selector: 'ui-editor-colors',
   changeDetection: ChangeDetectionStrategy.OnPush,
   // a menu closes on Tab, and these are more than one stop
   host: { '(keydown.tab)': '$event.stopPropagation()', '(keydown.shift.tab)': '$event.stopPropagation()' },

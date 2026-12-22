@@ -1,4 +1,4 @@
-// After `ng build demo`: folds dist/browser (script, styles, fonts, the sample .docx) into one dist/single/index.html, and gzips it.
+// After `ng build demo`: folds dist/browser (script, styles, fonts, the files of another program) into one dist/single/index.html, and gzips it.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { constants, gzipSync } from 'node:zlib';
 
@@ -20,7 +20,9 @@ const styles = href => replace(
   /url\("?(\.\/media\/[^")]+\.woff2)"?\)/g, (_, font) => `url("${dataUri(font, 'font/woff2')}")`);
 
 // "</script" would end the element early; in JavaScript "<\/script" means the same
-const script = src => replace(text(src), 'from-another-program.docx', () => dataUri('from-another-program.docx', 'application/octet-stream'))
+const script = src => ['docx', 'xlsx']
+  .map(type => `from-another-program.${type}`)
+  .reduce((code, name) => replace(code, name, () => dataUri(name, 'application/octet-stream')), text(src))
   .replace(/<\/script/gi, '<\\/script');
 
 let html = text('index.html');

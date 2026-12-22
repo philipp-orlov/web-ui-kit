@@ -1,0 +1,174 @@
+// The formula bar, the sheet tabs and the grid; what is around them is styled in editor-controls, the cells by
+// @web-ui-kit/core/sheet.
+@use '../editor-controls/editor';
+
+.canvas {
+  flex: 1;
+  min-width: 0;
+}
+
+.formula {
+  display: flex;
+  flex: none;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+  background: var(--mat-sys-surface);
+
+  .place {
+    flex: none;
+    width: 104px;
+    height: 26px;
+    text-align: center;
+  }
+
+  .fx {
+    flex: none;
+    height: 26px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    color: var(--mat-sys-on-surface-variant);
+    font: italic 15px Georgia, serif;
+    cursor: pointer;
+
+    &:hover:enabled {
+      background: var(--mat-sys-surface-container-highest);
+    }
+  }
+
+  textarea {
+    box-sizing: border-box;
+    flex: 1;
+    min-width: 0;
+    height: 26px;
+    min-height: 26px;
+    max-height: 160px;
+    padding: 3px 8px;
+    border: 1px solid var(--mat-sys-outline-variant);
+    border-radius: 4px;
+    background: none;
+    color: inherit;
+    font: 14px/18px system-ui, sans-serif;
+    resize: vertical;
+  }
+}
+
+.sheets {
+  display: flex;
+  flex: none;
+  align-items: center;
+  overflow-x: auto;
+  border-top: 1px solid var(--mat-sys-outline-variant);
+  background: var(--mat-sys-surface-container-low);
+
+  &.above {
+    border-top: 0;
+    border-bottom: 1px solid var(--mat-sys-outline-variant);
+  }
+
+  button {
+    flex: none;
+    display: flex;
+    align-items: center;
+    height: 30px;
+    padding: 0 14px;
+    border: 0;
+    border-right: 1px solid var(--mat-sys-outline-variant);
+    background: none;
+    color: var(--mat-sys-on-surface-variant);
+    font: 12px system-ui, sans-serif;
+    white-space: nowrap;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--mat-sys-surface-container-highest);
+    }
+
+    &[aria-selected='true'] {
+      background: var(--mat-sys-surface);
+      color: var(--mat-sys-primary);
+      font-weight: 600;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--mat-sys-primary);
+      outline-offset: -2px;
+    }
+  }
+
+  .add {
+    padding: 0 8px;
+
+    mat-icon {
+      width: 18px;
+      height: 18px;
+      font-size: 18px;
+    }
+  }
+}
+
+.borders {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  justify-items: center;
+}
+
+.check {
+  cursor: pointer;
+}
+
+.kinds {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+
+  button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 6px 2px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: none;
+    color: var(--mat-sys-on-surface-variant);
+    font: inherit;
+    cursor: pointer;
+
+    &.on {
+      border-color: var(--mat-sys-primary);
+      background: none;
+      color: var(--mat-sys-primary);
+    }
+  }
+}
+
+.filter-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 232px;
+  padding: 4px 12px 8px;
+  color: var(--mat-sys-on-surface);
+  font: 13px/1.4 system-ui, sans-serif;
+
+  .texts {
+    display: flex;
+    flex-direction: column;
+    max-height: 240px;
+    overflow: auto;
+  }
+
+  label {
+    gap: 6px;
+    padding: 2px 0;
+  }
+
+  span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}

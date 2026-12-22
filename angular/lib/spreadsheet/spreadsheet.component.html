@@ -1,0 +1,440 @@
+<ng-template #tools let-list>
+  @for (t of list; track t.label) {
+    <button mat-icon-button type="button" [class.on]="t.on?.()" [attr.aria-pressed]="t.on ? t.on() : null" [attr.aria-label]="t.label" [matTooltip]="t.label" [disabled]="t.off?.() ?? false" (click)="t.run()">
+      <mat-icon>{{ t.icon }}</mat-icon>
+    </button>
+  }
+</ng-template>
+
+<ng-template #pushes let-list>
+  @for (t of list; track t.label) {
+    <button type="button" class="push" [disabled]="t.off?.() ?? false" (click)="t.run()">{{ t.label }}</button>
+  }
+</ng-template>
+
+<ng-template #well let-label="label" let-color="color" let-menu="menu">
+  <div class="row">
+    {{ label }}
+    <button type="button" class="well" [attr.aria-label]="label" [matMenuTriggerFor]="menu" [matMenuTriggerRestoreFocus]="false">
+      <span class="color" [class.none]="!color" [style.background-color]="color"></span><mat-icon>unfold_more</mat-icon>
+    </button>
+  </div>
+</ng-template>
+
+<ng-template #tabs>
+  @for (s of workbook().sheets; track $index) {
+    <button type="button" role="tab" [attr.aria-selected]="state().sheet === $index" (click)="showSheet($index)" (dblclick)="renameSheet($index)" (contextmenu)="openSheetMenu($index, $event)">{{ s.name }}</button>
+  }
+  @if (!readonly()) {
+    <button type="button" class="add" aria-label="Add a sheet" matTooltip="Add a sheet" (click)="addSheet()"><mat-icon>add</mat-icon></button>
+  }
+</ng-template>
+
+<ng-template #chartFields let-c>
+  <label class="check"><input type="checkbox" [checked]="c.labels" (change)="setChart({ labels: !c.labels })" /> Values on the chart</label>
+  @if (c.kind === 'column' || c.kind === 'bar' || c.kind === 'area') {
+    <label class="check"><input type="checkbox" [checked]="c.stacked" (change)="setChart({ stacked: !c.stacked })" /> Stacked</label>
+  }
+</ng-template>
+
+<input #filePicker type="file" hidden accept=".xlsx,.xlsm" (change)="pickFile($event)" />
+
+@if (!readonly() && controls() === 'numbers') {
+  <div class="toolbar" role="toolbar" aria-label="Workbook" (mousedown)="keepFocus($event)">
+    <div class="group">
+      <button type="button" aria-label="New" (click)="newFile()"><mat-icon>note_add</mat-icon>New</button>
+      <button type="button" aria-label="Open" (click)="filePicker.click()"><mat-icon>folder_open</mat-icon>Open</button>
+      <button type="button" class="save" aria-label="Save" [disabled]="busy()" (click)="saveFile()"><mat-icon>save</mat-icon>Save</button>
+      <button type="button" aria-label="Print" (click)="print()"><mat-icon>print</mat-icon>Print</button>
+      <button type="button" aria-label="Undo" [disabled]="!state().history.undo" (click)="undo()"><mat-icon>undo</mat-icon>Undo</button>
+      <button type="button" aria-label="Redo" [disabled]="!state().history.redo" (click)="redo()"><mat-icon>redo</mat-icon>Redo</button>
+    </div>
+    <input class="name" aria-label="File name" spellcheck="false" [value]="fileName()" (change)="fileName.set($any($event.target).value)" />
+    <div class="group">
+      <button type="button" [matMenuTriggerFor]="insertMenu" [matMenuTriggerRestoreFocus]="false"><mat-icon>add_box</mat-icon>Insert</button>
+      <button type="button" [matMenuTriggerFor]="totalMenu" [matMenuTriggerRestoreFocus]="false"><mat-icon>functions</mat-icon>Formula</button>
+      <button type="button" [matMenuTriggerFor]="chartMenu" [matMenuTriggerRestoreFocus]="false"><mat-icon>insert_chart</mat-icon>Chart</button>
+      <button type="button" aria-label="Find and replace" (click)="openFind()"><mat-icon>search</mat-icon>Find</button>
+    </div>
+    <div class="group">
+      <button type="button" [class.on]="panel() === 'format'" [attr.aria-pressed]="panel() === 'format'" (click)="togglePanel('format')"><mat-icon>format_paint</mat-icon>Format</button>
+      <button type="button" [class.on]="panel() === 'organize'" [attr.aria-pressed]="panel() === 'organize'" (click)="togglePanel('organize')"><mat-icon>filter_list</mat-icon>Organize</button>
+    </div>
+  </div>
+}
+
+@if (!readonly() && controls() === 'excel') {
+  <div class="ribbon" (mousedown)="keepFocus($event)">
+    <div class="bar">
+      <button mat-icon-button type="button" aria-label="New" matTooltip="New" (click)="newFile()"><mat-icon>note_add</mat-icon></button>
+      <button mat-icon-button type="button" aria-label="Open" matTooltip="Open an Excel file" (click)="filePicker.click()"><mat-icon>folder_open</mat-icon></button>
+      <button mat-icon-button type="button" class="save" aria-label="Save" matTooltip="Save as an Excel file" [disabled]="busy()" (click)="saveFile()"><mat-icon>save</mat-icon></button>
+      <button mat-icon-button type="button" aria-label="Print" matTooltip="Print or save as PDF" (click)="print()"><mat-icon>print</mat-icon></button>
+      <span class="line"></span>
+      <button mat-icon-button type="button" aria-label="Undo" matTooltip="Undo" [disabled]="!state().history.undo" (click)="undo()"><mat-icon>undo</mat-icon></button>
+      <button mat-icon-button type="button" aria-label="Redo" matTooltip="Redo" [disabled]="!state().history.redo" (click)="redo()"><mat-icon>redo</mat-icon></button>
+      <span class="line"></span>
+      <div class="tabs" role="tablist" aria-label="Ribbon">
+        <button type="button" role="tab" [attr.aria-selected]="tab() === 'home'" (click)="tab.set('home')">Home</button>
+        <button type="button" role="tab" [attr.aria-selected]="tab() === 'insert'" (click)="tab.set('insert')">Insert</button>
+        <button type="button" role="tab" [attr.aria-selected]="tab() === 'data'" (click)="tab.set('data')">Data</button>
+        <button type="button" role="tab" [attr.aria-selected]="tab() === 'view'" (click)="tab.set('view')">View</button>
+        @if (chart()) {
+          <button type="button" role="tab" [attr.aria-selected]="tab() === 'chart'" (click)="tab.set('chart')">Chart</button>
+        }
+      </div>
+      <input class="name" aria-label="File name" spellcheck="false" [value]="fileName()" (change)="fileName.set($any($event.target).value)" />
+    </div>
+
+    <div class="tools" role="tabpanel">
+      @switch (tab()) {
+        @case ('home') {
+          <ui-combo class="font" placeholder="Font" [suggestions]="fonts" [value]="style().font ?? normal.font" [width]="140" (valueChange)="setFont($event)" />
+          <ui-combo class="size" placeholder="Size" [suggestions]="sizes" [value]="'' + (style().size ?? normal.size)" [width]="68" (valueChange)="setSize($event)" />
+          <ng-container [ngTemplateOutlet]="tools" [ngTemplateOutletContext]="{ $implicit: textTools }" />
+          <button mat-icon-button type="button" aria-label="Borders" matTooltip="Borders" [matMenuTriggerFor]="borderMenu" [matMenuTriggerRestoreFocus]="false"><mat-icon>border_all</mat-icon></button>
+          <button mat-icon-button type="button" aria-label="Fill color" matTooltip="Fill color" [matMenuTriggerFor]="fillMenu" [matMenuTriggerRestoreFocus]="false"><mat-icon class="tinted" [style.border-bottom-color]="style().fill ?? 'transparent'">format_color_fill</mat-icon></button>
+          <button mat-icon-button type="button" aria-label="Text color" matTooltip="Text color" [matMenuTriggerFor]="colorMenu" [matMenuTriggerRestoreFocus]="false"><mat-icon class="tinted" [style.border-bottom-color]="style().color ?? '#000000'">format_color_text</mat-icon></button>
+          <span class="line"></span>
+          <ng-container [ngTemplateOutlet]="tools" [ngTemplateOutletContext]="{ $implicit: valignTools }" />
+          <ng-container [ngTemplateOutlet]="tools" [ngTemplateOutletContext]="{ $implicit: alignTools }" />
+          <ng-container [ngTemplateOutlet]="tools" [ngTemplateOutletContext]="{ $implicit: [wrapTool, mergeTool] }" />
+          <span class="line"></span>
+          <ui-select class="format" [options]="formats" [value]="formatKind()" [width]="130" (valueChange)="setFormatKind($event)" />
+          <ng-container [ngTemplateOutlet]="tools" [ngTemplateOutletContext]="{ $implicit: numberTools }" />
+          <span class="line"></span>
+          <button mat-button type="button" [matMenuTriggerFor]="cellsMenu" [matMenuTriggerRestoreFocus]="false"><mat-icon>table_chart</mat-icon>Cells</button>
+          <button mat-button type="button" [matMenuTriggerFor]="totalMenu" [matMenuTriggerRestoreFocus]="false"><mat-icon>functions</mat-icon>Formula</button>
+          <button mat-icon-button type="button" aria-label="Find and replace" matTooltip="Find and replace" (click)="openFind()"><mat-icon>search</mat-icon></button>
+        }
+        @case ('insert') {
+          @for (k of chartKinds; track k.kind) {
+            <button mat-button type="button" (click)="insertChart(k.kind)"><mat-icon>{{ k.icon }}</mat-icon>{{ k.label }}</button>
+          }
+          <span class="line"></span>
+          <button mat-button type="button" [matMenuTriggerFor]="functionMenu" [matMenuTriggerRestoreFocus]="false"><mat-icon>functions</mat-icon>Function</button>
+          <button mat-button type="button" (click)="addSheet()"><mat-icon>add</mat-icon>Sheet</button>
+        }
+        @case ('data') {
+          @for (t of sortTools; track t.label) {
+            <button mat-button type="button" (click)="t.run()"><mat-icon>{{ t.icon }}</mat-icon>{{ t.label }}</button>
+          }
+          <span class="line"></span>
+          <button mat-button type="button" [class.on]="!!sheet().filter" [attr.aria-pressed]="!!sheet().filter" (click)="toggleFilter()"><mat-icon>filter_alt</mat-icon>Filter</button>
+        }
+        @case ('view') {
+          <button mat-button type="button" [matMenuTriggerFor]="freezeMenu" [matMenuTriggerRestoreFocus]="false"><mat-icon>ac_unit</mat-icon>Freeze</button>
+          <button mat-button type="button" [class.on]="!sheet().hideGridlines" [attr.aria-pressed]="!sheet().hideGridlines" (click)="toggleGridlines()"><mat-icon>grid_4x4</mat-icon>Gridlines</button>
+        }
+        @case ('chart') {
+          @if (chart(); as c) {
+            @for (k of chartKinds; track k.kind) {
+              <button mat-icon-button type="button" [class.on]="c.kind === k.kind" [attr.aria-pressed]="c.kind === k.kind" [attr.aria-label]="k.label" [matTooltip]="k.label" (click)="setChart({ kind: k.kind })"><mat-icon>{{ k.icon }}</mat-icon></button>
+            }
+            <span class="line"></span>
+            <input type="text" aria-label="Title" placeholder="Title" [value]="c.title ?? ''" (change)="setChart({ title: $any($event.target).value || undefined })" />
+            <input #ribbonRange type="text" aria-label="Cells of the chart" [value]="rangeText(c.range)" (change)="setChartRange(ribbonRange)" />
+            <ng-container [ngTemplateOutlet]="chartFields" [ngTemplateOutletContext]="{ $implicit: c }" />
+            <span class="line"></span>
+            <button mat-button type="button" (click)="removeChart()"><mat-icon>delete</mat-icon>Delete</button>
+          }
+        }
+      }
+    </div>
+  </div>
+}
+
+@if (finding()) {
+  <div class="find" role="search" (keydown.escape)="closeFind()">
+    <input #findField type="text" aria-label="Find" placeholder="Find in all sheets" [value]="query()" (input)="query.set($any($event.target).value); search()" (keydown.enter)="step($any($event).shiftKey ? -1 : 1)" />
+    <span class="found" role="status">{{ matches().length > 0 ? matchIndex() + 1 + ' of ' + matches().length : query() ? 'Not found' : '' }}</span>
+    <button mat-icon-button type="button" aria-label="Previous match" (click)="step(-1)"><mat-icon>keyboard_arrow_up</mat-icon></button>
+    <button mat-icon-button type="button" aria-label="Next match" (click)="step(1)"><mat-icon>keyboard_arrow_down</mat-icon></button>
+    <label><input type="checkbox" [checked]="matchCase()" (change)="matchCase.set(!matchCase()); search()" /> Match case</label>
+    <label><input type="checkbox" [checked]="wholeCells()" (change)="wholeCells.set(!wholeCells()); search()" /> Whole cells</label>
+    @if (!readonly()) {
+      <input type="text" aria-label="Replace with" placeholder="Replace with" [value]="replacement()" (input)="replacement.set($any($event.target).value)" />
+      <button mat-button type="button" [disabled]="!matches().length" (click)="replaceOne()">Replace</button>
+      <button mat-button type="button" [disabled]="!matches().length" (click)="replaceAll()">Replace all</button>
+    }
+    <button mat-icon-button type="button" aria-label="Close the search" (click)="closeFind()"><mat-icon>close</mat-icon></button>
+  </div>
+}
+
+@if (problem(); as text) {
+  <div class="notice error" role="alert"><mat-icon>error</mat-icon><span>{{ text }}</span><button mat-icon-button type="button" aria-label="Dismiss" (click)="problem.set(null)"><mat-icon>close</mat-icon></button></div>
+}
+@if (losses().length) {
+  <div class="notice" role="status"><mat-icon>info</mat-icon><span>{{ losses().join(' ') }}</span><button mat-icon-button type="button" aria-label="Dismiss" (click)="losses.set([])"><mat-icon>close</mat-icon></button></div>
+}
+
+@if (controls() === 'numbers') {
+  <div class="sheets above" role="tablist" aria-label="Sheets" (mousedown)="keepFocus($event)"><ng-container [ngTemplateOutlet]="tabs" /></div>
+}
+
+<div class="formula" (mousedown)="keepFocus($event)">
+  <input #placeField class="place" type="text" aria-label="Cells" spellcheck="false" [value]="place()" (focus)="placeField.select()" (keydown.enter)="$event.preventDefault(); goToTyped(placeField)" />
+  @if (!readonly()) {
+    <button type="button" class="fx" aria-label="Insert a function" matTooltip="Insert a function" [matMenuTriggerFor]="functionMenu" [matMenuTriggerRestoreFocus]="false">fx</button>
+  }
+  <textarea #bar rows="1" aria-label="Formula" spellcheck="false" autocomplete="off" [readonly]="readonly()"></textarea>
+</div>
+
+<div class="body">
+  <div #canvas class="canvas" (dragover)="$event.preventDefault()" (drop)="dropFile($event)"></div>
+
+  @if (!readonly() && controls() === 'numbers' && panel()) {
+    <div class="inspector" role="complementary" [attr.aria-label]="panel() === 'format' ? 'Format' : 'Organize'" (mousedown)="keepFocus($event)">
+      @if (panel() === 'format') {
+        @if (chart(); as c) {
+          <h2>Chart</h2>
+          <section>
+            <h3>Kind</h3>
+            <div class="kinds">
+              @for (k of chartKinds; track k.kind) {
+                <button type="button" [class.on]="c.kind === k.kind" [attr.aria-pressed]="c.kind === k.kind" (click)="setChart({ kind: k.kind })"><mat-icon>{{ k.icon }}</mat-icon>{{ k.label }}</button>
+              }
+            </div>
+          </section>
+          <section>
+            <h3>Title</h3>
+            <input type="text" aria-label="Title" placeholder="No title" [value]="c.title ?? ''" (change)="setChart({ title: $any($event.target).value || undefined })" />
+            <h3>Cells</h3>
+            <input #chartRange type="text" aria-label="Cells of the chart" [value]="rangeText(c.range)" (change)="setChartRange(chartRange)" />
+            <ng-container [ngTemplateOutlet]="chartFields" [ngTemplateOutletContext]="{ $implicit: c }" />
+          </section>
+          <section><button type="button" class="push" (click)="removeChart()">Delete chart</button></section>
+        } @else {
+          <div class="heads" role="tablist" aria-label="Format">
+            @for (t of formatTabs; track t) {
+              <button type="button" role="tab" [attr.aria-selected]="formatTab() === t" (click)="formatTab.set(t)">{{ t }}</button>
+            }
+          </div>
+          @switch (formatTab()) {
+            @case ('table') {
+              <section>
+                <h3>Rows and columns that stay in sight</h3>
+                <div class="pair even">
+                  <ui-editor-number label="Rows" unit="" [max]="20" [value]="sheet().frozen?.rows ?? 0" (valueChange)="setFrozen($event, sheet().frozen?.columns ?? 0)" />
+                  <ui-editor-number label="Columns" unit="" [max]="10" [value]="sheet().frozen?.columns ?? 0" (valueChange)="setFrozen(sheet().frozen?.rows ?? 0, $event)" />
+                </div>
+              </section>
+              <section>
+                <h3>Row</h3>
+                <div class="pair end">
+                  <ui-editor-number label="Height" unit="px" [min]="8" [max]="600" [value]="lineSize('row')" (valueChange)="setLineSize('row', $event)" />
+                  <button type="button" class="push" aria-label="Fit row height" (click)="fit('row')">Fit</button>
+                </div>
+                <ng-container [ngTemplateOutlet]="pushes" [ngTemplateOutletContext]="{ $implicit: rowTools }" />
+              </section>
+              <section>
+                <h3>Column</h3>
+                <div class="pair end">
+                  <ui-editor-number label="Width" unit="px" [min]="8" [max]="1000" [value]="lineSize('column')" (valueChange)="setLineSize('column', $event)" />
+                  <button type="button" class="push" aria-label="Fit column width" (click)="fit('column')">Fit</button>
+                </div>
+                <ng-container [ngTemplateOutlet]="pushes" [ngTemplateOutletContext]="{ $implicit: columnTools }" />
+              </section>
+              <section><label class="check"><input type="checkbox" [checked]="!sheet().hideGridlines" (change)="toggleGridlines()" /> Gridlines</label></section>
+            }
+            @case ('cell') {
+              <section>
+                <h3>Data format</h3>
+                <select aria-label="Data format" (change)="setFormatKind($any($event.target).value)">
+                  @for (f of formats; track f.value) {
+                    <option [value]="f.value" [selected]="f.value === formatKind()">{{ f.label }}</option>
+                  }
+                </select>
+                @switch (formatKind()) {
+                  @case ('yyyy-mm-dd') {
+                    <select aria-label="Date format" (change)="setFormat($any($event.target).value)">
+                      @for (f of dateFormats; track f.value) {
+                        <option [value]="f.value" [selected]="f.value === style().format">{{ f.label }}</option>
+                      }
+                    </select>
+                  }
+                  @case ('custom') {
+                    <input type="text" aria-label="Format code" spellcheck="false" [value]="style().format ?? ''" (change)="setFormat($any($event.target).value)" />
+                  }
+                }
+                @if (formatKind() === '$#,##0.00') {
+                  <div class="segment" role="group" aria-label="Currency">
+                    @for (c of currencies; track c) {
+                      <button type="button" [attr.aria-selected]="c === currency()" [attr.aria-pressed]="c === currency()" (click)="setCurrency(c)">{{ c }}</button>
+                    }
+                  </div>
+                }
+                @if (['', '#,##0.00', '$#,##0.00', '0%', '0.00E+00'].includes(formatKind())) {
+                  <div class="row">
+                    Decimals
+                    <span class="segment icons">
+                      <button mat-icon-button type="button" aria-label="Fewer decimals" (click)="decimals(-1)"><mat-icon>remove</mat-icon></button>
+                      <button mat-icon-button type="button" aria-label="More decimals" (click)="decimals(1)"><mat-icon>add</mat-icon></button>
+                    </span>
+                  </div>
+                }
+                @if (formatKind() === '#,##0.00' || formatKind() === '$#,##0.00') {
+                  <label class="check"><input type="checkbox" [checked]="thousands" (change)="toggleThousands()" /> Thousands separator</label>
+                }
+              </section>
+              <section><ng-container [ngTemplateOutlet]="well" [ngTemplateOutletContext]="{ label: 'Fill', color: style().fill, menu: fillMenu }" /></section>
+              <section>
+                <h3>Border</h3>
+                <div class="borders"><ng-container [ngTemplateOutlet]="tools" [ngTemplateOutletContext]="{ $implicit: borderTools }" /></div>
+                <ng-container [ngTemplateOutlet]="well" [ngTemplateOutletContext]="{ label: 'Border color', color: borderColor(), menu: lineMenu }" />
+              </section>
+              <section>
+                <button type="button" class="push" (click)="merge()">{{ isMerged() ? 'Unmerge cells' : 'Merge cells' }}</button>
+                <ng-container [ngTemplateOutlet]="pushes" [ngTemplateOutletContext]="{ $implicit: clearTools }" />
+              </section>
+            }
+            @case ('text') {
+              <section>
+                <h3>Font</h3>
+                <div class="pair end">
+                  <select aria-label="Font" (change)="setFont($any($event.target).value)">
+                    @if (!fonts.includes(style().font ?? normal.font)) {
+                      <option selected>{{ style().font }}</option>
+                    }
+                    @for (f of fonts; track f) {
+                      <option [value]="f" [selected]="f === (style().font ?? normal.font)">{{ f }}</option>
+                    }
+                  </select>
+                  <ui-editor-number label="Size" [min]="1" [max]="400" [value]="style().size ?? normal.size" (valueChange)="setSize('' + $event)" />
+                </div>
+                <div class="segment icons"><ng-container [ngTemplateOutlet]="tools" [ngTemplateOutletContext]="{ $implicit: textTools }" /></div>
+                <ng-container [ngTemplateOutlet]="well" [ngTemplateOutletContext]="{ label: 'Text color', color: style().color ?? '#000000', menu: colorMenu }" />
+              </section>
+              <section>
+                <h3>Alignment</h3>
+                <div class="segment icons"><ng-container [ngTemplateOutlet]="tools" [ngTemplateOutletContext]="{ $implicit: alignTools }" /></div>
+                <div class="segment icons"><ng-container [ngTemplateOutlet]="tools" [ngTemplateOutletContext]="{ $implicit: valignTools }" /></div>
+                <label class="check"><input type="checkbox" [checked]="!!style().wrap" (change)="toggleStyle('wrap')" /> Wrap text in cell</label>
+              </section>
+            }
+          }
+        }
+      } @else {
+        <h2>Organize</h2>
+        <section>
+          <h3>Sort</h3>
+          <p>Sorts the rows around the active cell by its column.</p>
+          <ng-container [ngTemplateOutlet]="pushes" [ngTemplateOutletContext]="{ $implicit: sortTools }" />
+        </section>
+        <section>
+          <h3>Filter</h3>
+          <p>The arrows in the first row choose which rows are shown.</p>
+          <button type="button" class="push" (click)="toggleFilter()">{{ sheet().filter ? 'Remove filter' : 'Add filter' }}</button>
+        </section>
+        <section>
+          <h3>Hidden rows and columns</h3>
+          <ng-container [ngTemplateOutlet]="pushes" [ngTemplateOutletContext]="{ $implicit: [sizeTools.row[1], sizeTools.row[2], sizeTools.column[1], sizeTools.column[2]] }" />
+        </section>
+      }
+    </div>
+  }
+</div>
+
+@if (controls() === 'excel') {
+  <div class="sheets" role="tablist" aria-label="Sheets" (mousedown)="keepFocus($event)"><ng-container [ngTemplateOutlet]="tabs" /></div>
+}
+
+<div class="status">
+  @if (unsaved()) {
+    <span class="unsaved">Not saved</span>
+  }
+  <span class="spacer"></span>
+  @if (summary(); as s) {
+    @if (s.count > 1) {
+      @if (s.numbers > 1) {
+        <span class="sum">Sum: {{ s.sum }}</span>
+        <span>Average: {{ s.average }}</span>
+        <span>Min: {{ s.min }}</span>
+        <span>Max: {{ s.max }}</span>
+      }
+      <span class="count">Count: {{ s.count }}</span>
+    }
+  }
+  <input type="range" aria-label="Zoom" min="25" max="400" step="5" [value]="zoom()" (input)="zoom.set(+$any($event.target).value)" />
+  <button type="button" class="percent" aria-label="Choose the zoom" [matMenuTriggerFor]="zoomMenu" [matMenuTriggerRestoreFocus]="false">{{ zoom() }}%<mat-icon>unfold_more</mat-icon></button>
+</div>
+
+<mat-menu #zoomMenu>
+  @for (z of zooms; track z) {
+    <button mat-menu-item class="compact" (click)="zoom.set(z)"><mat-icon>{{ zoom() === z ? 'check' : '' }}</mat-icon>{{ z }}%</button>
+  }
+</mat-menu>
+<mat-menu #colorMenu><ui-editor-colors [colors]="textColors" [value]="style().color" (pick)="setStyle({ color: $event })" /></mat-menu>
+<mat-menu #fillMenu><ui-editor-colors none="No fill" [colors]="fillColors" [value]="style().fill" (pick)="setStyle({ fill: $event })" /></mat-menu>
+<mat-menu #lineMenu><ui-editor-colors none="Black" [colors]="textColors" [value]="borderColor()" (pick)="borderColor.set($event ?? '#000000')" /></mat-menu>
+<mat-menu #borderMenu>
+  @for (t of borderTools; track t.label) {
+    <button mat-menu-item class="compact" (click)="t.run()"><mat-icon>{{ t.icon }}</mat-icon>{{ t.label }}</button>
+  }
+  <button mat-menu-item class="compact" [matMenuTriggerFor]="lineMenu"><mat-icon>border_color</mat-icon>Color of new borders</button>
+</mat-menu>
+<mat-menu #chartMenu>
+  @for (k of chartKinds; track k.kind) {
+    <button mat-menu-item (click)="insertChart(k.kind)"><mat-icon>{{ k.icon }}</mat-icon>{{ k.label }}</button>
+  }
+</mat-menu>
+<mat-menu #insertMenu>
+  @for (t of rowTools.slice(0, 2).concat(columnTools.slice(0, 2)); track t.label) {
+    <button mat-menu-item class="compact" (click)="t.run()"><mat-icon>{{ t.icon }}</mat-icon>{{ t.label }}</button>
+  }
+  <button mat-menu-item class="compact" (click)="addSheet()"><mat-icon>tab</mat-icon>Sheet</button>
+</mat-menu>
+<mat-menu #cellsMenu>
+  @for (group of [rowTools, columnTools, sizeTools.row, sizeTools.column, clearTools]; track $index) {
+    @for (t of group; track t.label) {
+      <button mat-menu-item class="compact" (click)="t.run()"><mat-icon>{{ t.icon }}</mat-icon>{{ t.label }}</button>
+    }
+  }
+</mat-menu>
+<mat-menu #freezeMenu>
+  @for (t of freezeTools; track t.label) {
+    <button mat-menu-item [disabled]="t.off?.() ?? false" (click)="t.run()"><mat-icon>{{ t.on?.() ? 'check' : t.icon }}</mat-icon>{{ t.label }}</button>
+  }
+</mat-menu>
+<mat-menu #totalMenu>
+  @for (t of totals; track t.name) {
+    <button mat-menu-item class="compact" (click)="total(t.name)"><mat-icon>functions</mat-icon>{{ t.label }}</button>
+  }
+  <button mat-menu-item class="compact" [matMenuTriggerFor]="functionMenu"><mat-icon>more_horiz</mat-icon>More functions</button>
+</mat-menu>
+<mat-menu #functionMenu>
+  @for (g of functionGroups; track g.group) {
+    <button mat-menu-item class="compact" [matMenuTriggerFor]="groupMenu">{{ g.group }}</button>
+    <mat-menu #groupMenu>
+      @for (f of g.functions; track f.name) {
+        <button mat-menu-item class="compact" [matTooltip]="f.about" matTooltipPosition="right" (click)="insertFunction(f.name)">{{ f.name }}</button>
+      }
+    </mat-menu>
+  }
+</mat-menu>
+<span #menuTrigger="matMenuTrigger" class="menu-place" aria-hidden="true" [style.left.px]="menuPlace().x" [style.top.px]="menuPlace().y" [matMenuTriggerFor]="contextMenu" [matMenuTriggerRestoreFocus]="false"></span>
+<mat-menu #contextMenu>
+  @for (group of menuGroups(); track $index) {
+    @for (t of group; track t.label) {
+      <button mat-menu-item class="compact" [disabled]="t.off?.() ?? false" (click)="t.run()"><mat-icon>{{ t.icon }}</mat-icon>{{ t.label }}</button>
+    }
+  }
+</mat-menu>
+<span #filterTrigger="matMenuTrigger" class="menu-place" aria-hidden="true" [style.left.px]="menuPlace().x" [style.top.px]="menuPlace().y" [matMenuTriggerFor]="filterChoice" [matMenuTriggerRestoreFocus]="false"></span>
+<mat-menu #filterChoice>
+  <button mat-menu-item class="compact" (click)="sortFiltered(false)"><mat-icon>arrow_upward</mat-icon>Sort ascending</button>
+  <button mat-menu-item class="compact" (click)="sortFiltered(true)"><mat-icon>arrow_downward</mat-icon>Sort descending</button>
+  @if (filterMenu(); as menu) {
+    <div class="filter-list" (click)="$event.stopPropagation()" (keydown)="$event.key !== 'Escape' && $event.stopPropagation()">
+      <input type="text" aria-label="Search the list" placeholder="Search" [value]="filterQuery()" (input)="filterQuery.set($any($event.target).value)" />
+      <div class="texts">
+        @if (filterList().length > 1) {
+          <label><input type="checkbox" [checked]="filterAll()" (change)="filterText()" /> <span>Select all</span></label>
+        }
+        @for (t of filterList(); track t) {
+          <label><input type="checkbox" [checked]="menu.shown.has(t)" (change)="filterText(t)" /> <span>{{ t || '(empty)' }}</span></label>
+        }
+      </div>
+    </div>
+  }
+</mat-menu>

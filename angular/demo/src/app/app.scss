@@ -13,9 +13,8 @@ header {
   border-bottom: 1px solid var(--mat-sys-outline-variant);
 }
 
-h1 {
-  margin: 0;
-  font: var(--mat-sys-title-medium);
+.apps {
+  font-weight: 500;
 }
 
 .message {
@@ -26,6 +25,11 @@ h1 {
 main {
   min-width: 0;
   min-height: 0;
+
+  // a component's own display wins over the browser's rule for hidden
+  > [hidden] {
+    display: none;
+  }
 }
 
 // in the dialog

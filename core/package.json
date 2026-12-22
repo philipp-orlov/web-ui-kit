@@ -61,6 +61,10 @@
     "./word": {
       "types": "./dist/word/index.d.ts",
       "default": "./dist/word/index.js"
+    },
+    "./sheet": {
+      "types": "./dist/sheet/index.d.ts",
+      "default": "./dist/sheet/index.js"
     }
   },
   "scripts": {

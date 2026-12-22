@@ -2,9 +2,9 @@
 
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 
-/** A length of the inspector: shown in inches or points, given and taken in points. Empty when the selection has several. */
+/** A number of the inspector. A length in inches is given and taken in points. Empty when the selection has several. */
 @Component({
-  selector: 'ui-text-editor-number',
+  selector: 'ui-editor-number',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <label>
@@ -55,7 +55,7 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from '@an
 export class NumberComponent {
   readonly label = input.required<string>();
   readonly value = input<number>();
-  readonly unit = input<'in' | 'pt'>('pt');
+  readonly unit = input<'in' | 'pt' | 'px' | ''>('pt');
   readonly min = input(0);
   readonly max = input(1584); // 22 inches, the largest page Word has
   readonly placeholder = input('');

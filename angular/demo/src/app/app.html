@@ -1,23 +1,36 @@
 <header>
-  <h1>Editor</h1>
-  <span class="message" role="status">{{ message() }}</span>
-  <mat-button-toggle-group aria-label="Controls" hideSingleSelectionIndicator [value]="controls()" (change)="controls.set($event.value)">
-    <mat-button-toggle value="pages">Pages</mat-button-toggle>
-    <mat-button-toggle value="word">Word</mat-button-toggle>
+  <mat-button-toggle-group class="apps" aria-label="App" hideSingleSelectionIndicator [value]="app()" (change)="choose($event.value)">
+    <mat-button-toggle value="editor">Editor</mat-button-toggle>
+    <mat-button-toggle value="spreadsheet">Spreadsheet</mat-button-toggle>
   </mat-button-toggle-group>
+  <span class="message" role="status">{{ message() }}</span>
+  @if (app() === 'editor') {
+    <mat-button-toggle-group aria-label="Controls" hideSingleSelectionIndicator [value]="documentControls()" (change)="documentControls.set($event.value)">
+      <mat-button-toggle value="pages">Pages</mat-button-toggle>
+      <mat-button-toggle value="word">Word</mat-button-toggle>
+    </mat-button-toggle-group>
+  } @else {
+    <mat-button-toggle-group aria-label="Controls" hideSingleSelectionIndicator [value]="workbookControls()" (change)="workbookControls.set($event.value)">
+      <mat-button-toggle value="numbers">Numbers</mat-button-toggle>
+      <mat-button-toggle value="excel">Excel</mat-button-toggle>
+    </mat-button-toggle-group>
+  }
   <mat-slide-toggle [checked]="readonly()" (change)="readonly.set($event.checked)">Read only</mat-slide-toggle>
-  <button mat-stroked-button type="button" (click)="help()">Help</button>
+  <button mat-stroked-button type="button" (click)="openHelp()">Help</button>
   <ui-theme-toggle />
 </header>
 
 <main>
-  <ui-text-editor [controls]="controls()" [(document)]="document" [(fileName)]="fileName" [readonly]="readonly()" />
+  <ui-text-editor [hidden]="app() !== 'editor'" [controls]="documentControls()" [(document)]="document" [(fileName)]="documentName" [readonly]="readonly()" />
+  @if (sheetShown()) {
+    <ui-spreadsheet [hidden]="app() !== 'spreadsheet'" [controls]="workbookControls()" [(workbook)]="workbook" [(fileName)]="workbookName" [readonly]="readonly()" />
+  }
 </main>
 
 <ng-template #helpDialog>
-  <h2 mat-dialog-title>Editor</h2>
+  <h2 mat-dialog-title>{{ help().title }}</h2>
   <mat-dialog-content>
-    <p>One component of web-ui-kit. It opens and saves Word files in the browser; nothing is sent anywhere.</p>
+    <p>One component of web-ui-kit. It opens and saves {{ help().files }} files in the browser; nothing is sent anywhere.</p>
 
     <h3>Try it</h3>
     <div class="actions">
@@ -28,9 +41,9 @@
 
     <h3>What it can do</h3>
     <ul>
-      @for (f of features; track f.title) {
+      @for (f of help().features; track f.title) {
         <li>
-          <button type="button" mat-dialog-close (click)="show(f.title)">{{ f.title }}</button>
+          <button type="button" mat-dialog-close (click)="show(f)">{{ f.title }}</button>
           @for (line of f.how; track line) {
             <span>{{ line }}</span>
           }

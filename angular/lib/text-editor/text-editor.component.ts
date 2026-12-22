@@ -8,6 +8,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule, MatMenuTrigger } from '@angular/material/menu';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { ConfirmDialogComponent } from '@web-ui-kit/angular/dialogs';
+import { ColorsComponent, FILL_COLORS, Field, FieldsData, FieldsDialogComponent, NumberComponent, TEXT_COLORS } from '@web-ui-kit/angular/editor-controls';
 import { ComboComponent, SelectComponent } from '@web-ui-kit/angular/forms';
 import { downloadBytes } from '@web-ui-kit/core/dom';
 import {
@@ -56,10 +57,6 @@ import {
   updateImage,
   writeDocx,
 } from '@web-ui-kit/core/word';
-
-import { ColorsComponent, FILL_COLORS, TEXT_COLORS } from './colors.component';
-import { Field, FieldsData, FieldsDialogComponent } from './fields-dialog.component';
-import { NumberComponent } from './number.component';
 
 export interface WordFile {
   name: string;

@@ -12,6 +12,7 @@ logic of its own beyond React's:
 | `ui-hex-dump` | `<HexDump>` with a virtual list | `@web-ui-kit/core/hex` |
 | `ui-dewarp-viewer` | `<DewarpViewer>`: canvas ref, `createDewarpRenderer`, `clampView` for pointer input | `@web-ui-kit/core/dewarp` |
 | `ui-text-editor` | `<TextEditor>`: a `div` ref, `new WordEditor(...)` in an effect, a ribbon over the commands | `@web-ui-kit/core/word` |
+| `ui-spreadsheet` | `<Spreadsheet>`: a `div` ref, `new GridView(...)` in an effect, a toolbar over the commands | `@web-ui-kit/core/sheet` |
 | exporters | the same calls | `@web-ui-kit/core/export`, `@web-ui-kit/core/dom` |
 
 The specs that pin the behaviour (`core/src/**/*.spec.ts`) already run without any framework, so a React layer
