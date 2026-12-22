@@ -8,6 +8,7 @@
     "test:node": "vitest run --config vitest.node.config.mts",
     "demo": "npm --prefix ../core run build && ng serve demo",
     "demo:build": "npm --prefix ../core run build && ng build demo",
+    "demo:single": "npm run demo:build && node demo/inline.mjs",
     "check": "npm --prefix ../core test && npm --prefix ../core run build && ng test ui-kit --watch=false && ng build ui-kit"
   },
   "dependencies": {

@@ -26,6 +26,8 @@ npm test        # the specs in headless Chromium (vitest browser mode)
 npm run build   # builds core, then ng-packagr into dist/
 npm run check   # core specs, core build, Angular specs, Angular build
 npm run demo    # the demo page of the word editor (demo/), on http://localhost:4200
+npm run demo:build    # the same page as files to deploy, in demo/dist/browser/
+npm run demo:single   # the same page as one file, demo/dist/single/index.html, and that file gzipped
 ```
 
 Peer dependencies: `@angular/core`, `@angular/common` ^22.1, `@angular/material` and `@angular/cdk` ^22.1 for
