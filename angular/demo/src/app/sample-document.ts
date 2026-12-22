@@ -103,7 +103,7 @@ export function sampleDocument(): WordDocument {
     ],
     {
       lists: { '1': LIST_PRESETS.bullet, '2': LIST_PRESETS.number, '3': LIST_PRESETS.outline },
-      header: { text: 'web-ui-kit\t\tWord editor' },
+      header: { text: 'web-ui-kit\t\tEditor' },
       footer: { text: 'Page {page} of {pages}', align: 'center' },
       title: 'A small word processor',
     },
