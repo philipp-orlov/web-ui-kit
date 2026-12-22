@@ -6,6 +6,8 @@ export interface Feature {
   how: string[];
   /** In the spreadsheet, the cells of the sample workbook that show it. */
   place?: string;
+  /** In the presentation, the number of the sample slide that shows it. */
+  slide?: number;
 }
 
 export const EDITOR_FEATURES: Feature[] = [
@@ -18,6 +20,19 @@ export const EDITOR_FEATURES: Feature[] = [
   { title: 'Links', how: ['Ctrl+K links the selected text or changes a link'] },
   { title: 'Pages', how: ['Page breaks, header and footer with page numbers', 'Paper size, orientation, margins: the Document panel or the Layout tab', 'Zoom in the status bar: a slider, percentages, Fit width, Fit page', 'Print or save as PDF'] },
   { title: 'Find and replace', how: ['Ctrl+F; match case, whole words, replace all'] },
+];
+
+export const PRESENTATION_FEATURES: Feature[] = [
+  { title: 'Slides', slide: 1, how: ['Drag a slide in the column to another place; Enter adds one', 'Six layouts: title, content, two columns, section, title only, blank'] },
+  { title: 'Text', slide: 2, how: ['Double-click a text to change it, or select a shape and type', 'Lists with levels: Tab and Shift+Tab', 'Text shrinks to fit, or the box grows'] },
+  { title: 'Looks of text', slide: 3, how: ['Font, size, color, highlight, alignment, line spacing', 'The Format panel or the Home tab'] },
+  { title: 'Shapes', slide: 4, how: ['About 30 shapes, lines and connectors; fill, gradient, border, shadow', 'Drag, size and turn; Shift keeps proportions, Alt copies', 'Align, distribute, group, order'] },
+  { title: 'Pictures', slide: 5, how: ['Insert, paste or drop', 'Cut off sides, round corners, opacity, border'] },
+  { title: 'Tables', slide: 6, how: ['Rows, columns, merged cells, fills', 'Double-click a cell to type, right-click for the menu'] },
+  { title: 'Charts', slide: 7, how: ['Columns, bars, lines, areas, pies and donuts', 'Double-click to edit the numbers in a grid with formulas'] },
+  { title: 'Themes', slide: 8, how: ['Six themes; colors, fonts and layouts change together', 'Background, slide size, slide numbers'] },
+  { title: 'Slide show', slide: 1, how: ['Play, or Ctrl+Enter: the whole screen, with transitions', 'Arrow keys, Space or a click; B for black; a number and Enter; Esc ends', 'Notes for the speaker under the slide'] },
+  { title: 'Find and replace', slide: 2, how: ['Ctrl+F searches all slides, also in tables'] },
 ];
 
 export const SPREADSHEET_FEATURES: Feature[] = [

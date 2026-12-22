@@ -1,6 +1,6 @@
 # spreadsheet
 
-A small spreadsheet, with a panel or a ribbon of controls. It reads and writes `.xlsx` files in the browser, with no
+A spreadsheet with a panel or a ribbon of controls. It reads and writes `.xlsx` files in the browser, with no
 server and no third-party library.
 
 ```html
@@ -97,4 +97,4 @@ function from one `Workbook` to the next, `readXlsx` and `writeXlsx`, and `GridV
 
 ## Demo
 
-`npm run demo` in `angular/` serves a page with the text editor and the spreadsheet: http://localhost:4200.
+`npm run demo` in `angular/` serves a page with this component, the text editor and the presentation: http://localhost:4200.

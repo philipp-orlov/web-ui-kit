@@ -138,7 +138,8 @@ const absolute = (sheet: Sheet, r: Range): string => {
   return `${quoteSheet(sheet.name)}!${cell(r.top, r.left)}${r.top === r.bottom && r.left === r.right ? '' : ':' + cell(r.bottom, r.right)}`;
 };
 
-function chartXml(calculator: Calculator, sheet: number, chart: SheetChart): string {
+/** The drawing part of a chart; slides use it too. */
+export function chartXml(calculator: Calculator, sheet: number, chart: SheetChart): string {
   const at = calculator.book.sheets[sheet];
   const layout: ChartLayout = chartLayout(calculator.book, sheet, chart);
   const pie = chart.kind === 'pie' || chart.kind === 'donut';

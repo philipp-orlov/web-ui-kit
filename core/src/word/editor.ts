@@ -25,6 +25,12 @@ export interface WordEditorOptions {
   onFile?: (file: File) => void;
   /** A right click in a table, at a place of the window. Without it the browser shows its own menu. */
   onTableMenu?: (x: number, y: number) => void;
+  /** The text stands in a box that the application drew, such as a shape on a slide: without paper, margins and pages. */
+  box?: {
+    label: string;
+    /** Puts right what a command made of the text, before it is shown. */
+    tidy: (state: EditorState) => EditorState;
+  };
 }
 
 const PX = 96 / 72;
@@ -42,6 +48,7 @@ const EDITOR_CSS = `
 .ui-word-banner div { display: flex; justify-content: space-between; }
 .ui-word-banner span { flex: 1; }
 .ui-word-paper .ui-word-content { position: absolute; outline: none; cursor: text; }
+.ui-word-frame.box, .ui-word-frame.box .ui-word-paper, .ui-word-frame.box .ui-word-content { position: relative; margin: 0; }
 .ui-word-content table.plain td { outline: 1px dotted #bbb; }
 .ui-word-content img.selected { outline: 2px solid #1a73e8; }
 .ui-word-handle { position: absolute; width: 12px; height: 12px; margin: -6px 0 0 -6px; box-sizing: border-box; border: 2px solid #fff; border-radius: 50%; background: #1a73e8; cursor: nwse-resize; touch-action: none; }
@@ -92,14 +99,14 @@ export class WordEditor {
     }
     if (!this.dom.adoptedStyleSheets.includes(sheet)) this.dom.adoptedStyleSheets = [...this.dom.adoptedStyleSheets, sheet];
     const div = (className: string): HTMLElement => Object.assign(this.dom.createElement('div'), { className });
-    this.frame = div('ui-word-frame');
+    this.frame = div(options.box ? 'ui-word-frame box' : 'ui-word-frame');
     this.paper = div('ui-word-paper');
     this.sheets = div('ui-word-sheets');
     this.sheets.setAttribute('aria-hidden', 'true');
     this.content = div('ui-word-content');
     this.content.setAttribute('role', 'textbox');
     this.content.setAttribute('aria-multiline', 'true');
-    this.content.setAttribute('aria-label', 'Document');
+    this.content.setAttribute('aria-label', options.box?.label ?? 'Document');
     this.content.contentEditable = 'true';
     this.content.tabIndex = 0; // so that text can be selected and copied where it cannot be edited
     this.content.spellcheck = true;
@@ -173,8 +180,9 @@ export class WordEditor {
   run(command: Command, kind = ''): boolean {
     if (!this.editable) return false;
     this.endComposition();
-    const next = command(this.state);
+    let next = command(this.state);
     if (!next) return false;
+    if (this.options.box && next.doc !== this.state.doc) next = this.options.box.tidy(next);
     if (next.doc !== this.state.doc) {
       const now = Date.now();
       const joins = kind && this.lastEdit?.kind === kind && now - this.lastEdit.time < 1500 && this.lastEdit.state === this.state;
@@ -359,6 +367,7 @@ tr, img { break-inside: avoid; }`;
    * a heading right before it; a block higher than a sheet makes its sheet longer.
    */
   private layout(): void {
+    if (this.options.box) return this.drawHandle();
     const { page, blocks } = this.state.doc;
     const elements = [...this.content.children] as HTMLElement[];
     this.paper.style.width = `${page.width}pt`;
@@ -798,7 +807,7 @@ tr, img { break-inside: avoid; }`;
   private pressPaper(e: MouseEvent): void {
     if (this.content.contains(e.target as Node) || e.target === this.handle || e.button !== 0) return;
     // the scrollbar of the host is not the paper
-    if (e.target === this.host) return;
+    if (e.target === this.host && !this.options.box) return;
     e.preventDefault();
     const box = this.content.getBoundingClientRect();
     const point = this.pointAt(Math.min(Math.max(e.clientX, box.left + 1), box.right - 1), Math.min(Math.max(e.clientY, box.top + 1), box.bottom - 1));

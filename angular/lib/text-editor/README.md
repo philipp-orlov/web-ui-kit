@@ -1,6 +1,6 @@
 # text-editor
 
-A small word processor, with a panel or a ribbon of controls. It reads and writes `.docx` files in the browser, with no server and
+A word processor, with a panel or a ribbon of controls. It reads and writes `.docx` files in the browser, with no server and
 no third-party library.
 
 ```html

@@ -16,6 +16,7 @@ point: every UI layer renders the same logic.
 | `@web-ui-kit/core/split` | Split-pane sizing: `sashTarget`, `fitPanes`. |
 | `@web-ui-kit/core/word` | A word processor: the document as immutable data, editing commands, `readDocx` / `writeDocx`, HTML for the clipboard, find and replace, and `WordEditor` (pages in any element). |
 | `@web-ui-kit/core/sheet` | A spreadsheet: the workbook as immutable data, formulas (`calculatorOf`, `FUNCTIONS`), number formats, editing commands, charts, `readXlsx` / `writeXlsx`, and `GridView` (the cells in any element). |
+| `@web-ui-kit/core/slides` | A presentation: the slides as immutable data, themes, shapes, editing commands, `readPptx` / `writePptx`, and `DeckEditor` with `Stage`, `SlideList` and `present` (the slide, the column of slides and the show in any element). |
 | `@web-ui-kit/core/dewarp` | Fisheye lens models, view maths and clamping, source detection and HLS, the WebGL 2 `DewarpRenderer`. |
 
 ```sh

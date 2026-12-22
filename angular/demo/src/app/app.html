@@ -2,10 +2,16 @@
   <mat-button-toggle-group class="apps" aria-label="App" hideSingleSelectionIndicator [value]="app()" (change)="choose($event.value)">
     <mat-button-toggle value="editor">Editor</mat-button-toggle>
     <mat-button-toggle value="spreadsheet">Spreadsheet</mat-button-toggle>
+    <mat-button-toggle value="presentation">Presentation</mat-button-toggle>
   </mat-button-toggle-group>
   <span class="message" role="status">{{ message() }}</span>
   @if (app() === 'editor') {
     <mat-button-toggle-group aria-label="Controls" hideSingleSelectionIndicator [value]="documentControls()" (change)="documentControls.set($event.value)">
+      <mat-button-toggle value="panel">Panel</mat-button-toggle>
+      <mat-button-toggle value="ribbon">Ribbon</mat-button-toggle>
+    </mat-button-toggle-group>
+  } @else if (app() === 'presentation') {
+    <mat-button-toggle-group aria-label="Controls" hideSingleSelectionIndicator [value]="deckControls()" (change)="deckControls.set($event.value)">
       <mat-button-toggle value="panel">Panel</mat-button-toggle>
       <mat-button-toggle value="ribbon">Ribbon</mat-button-toggle>
     </mat-button-toggle-group>
@@ -24,6 +30,9 @@
   <ui-text-editor [hidden]="app() !== 'editor'" [controls]="documentControls()" [(document)]="document" [(fileName)]="documentName" [readonly]="readonly()" />
   @if (sheetShown()) {
     <ui-spreadsheet [hidden]="app() !== 'spreadsheet'" [controls]="workbookControls()" [(workbook)]="workbook" [(fileName)]="workbookName" [readonly]="readonly()" />
+  }
+  @if (slidesShown()) {
+    <ui-presentation [hidden]="app() !== 'presentation'" [controls]="deckControls()" [(presentation)]="deck" [(fileName)]="deckName" [readonly]="readonly()" />
   }
 </main>
 

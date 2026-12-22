@@ -14,9 +14,10 @@ theme. Each entry point re-exports the core types it uses, so an app needs one i
 | `@web-ui-kit/angular/dialogs` | `ui-confirm-dialog` (`ConfirmDialogComponent`, opened with `MatDialog`). |
 | `@web-ui-kit/angular/hex-dump` | `ui-hex-dump`. |
 | `@web-ui-kit/angular/upload` | `ui-upload`: choose or drop files, check them, send them a few at a time, a progress bar for each, the server's answer in words. See [lib/upload/README.md](lib/upload/README.md). |
-| `@web-ui-kit/angular/text-editor` | `ui-text-editor`: a small word processor, with a panel or a ribbon of controls, that reads and writes `.docx` files. See [lib/text-editor/README.md](lib/text-editor/README.md). |
-| `@web-ui-kit/angular/spreadsheet` | `ui-spreadsheet`: a small spreadsheet, with a panel or a ribbon of controls, that reads and writes `.xlsx` files. See [lib/spreadsheet/README.md](lib/spreadsheet/README.md). |
-| `@web-ui-kit/angular/editor-controls` | The small controls that these two share: `ui-editor-colors`, `ui-editor-number`, `ui-editor-fields-dialog`. |
+| `@web-ui-kit/angular/text-editor` | `ui-text-editor`: a word processor, with a panel or a ribbon of controls, that reads and writes `.docx` files. See [lib/text-editor/README.md](lib/text-editor/README.md). |
+| `@web-ui-kit/angular/spreadsheet` | `ui-spreadsheet`: a spreadsheet, with a panel or a ribbon of controls, that reads and writes `.xlsx` files. See [lib/spreadsheet/README.md](lib/spreadsheet/README.md). |
+| `@web-ui-kit/angular/presentation` | `ui-presentation`: slides with a full-screen show, with a panel or a ribbon of controls, that reads and writes `.pptx` files. See [lib/presentation/README.md](lib/presentation/README.md). |
+| `@web-ui-kit/angular/editor-controls` | The controls that these three share: `ui-editor-colors`, `ui-editor-number`, `ui-editor-fields-dialog`. |
 | `@web-ui-kit/angular/dewarp-viewer` | `ui-dewarp-viewer` (`DewarpViewer`), `DEWARP_RENDERER_FACTORY`. |
 | `@web-ui-kit/angular/utils` | `binarySize` pipe. |
 | `@web-ui-kit/angular/styles/theme` (Sass) | `ui.theme(...)` and `ui.globals` mixins. |
@@ -27,7 +28,7 @@ npx playwright install chromium   # once
 npm test        # the specs in headless Chromium (vitest browser mode)
 npm run build   # builds core, then ng-packagr into dist/
 npm run check   # core specs, core build, Angular specs, Angular build
-npm run demo    # the demo page of the text editor and the spreadsheet (demo/), on http://localhost:4200
+npm run demo    # the demo page of the text editor, the spreadsheet and the presentation (demo/), on http://localhost:4200
 npm run demo:build    # the same page as files to deploy, in demo/dist/browser/
 npm run demo:single   # the same page as one file, demo/dist/single/index.html, and that file gzipped
 ```

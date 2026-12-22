@@ -20,7 +20,7 @@ const styles = href => replace(
   /url\("?(\.\/media\/[^")]+\.woff2)"?\)/g, (_, font) => `url("${dataUri(font, 'font/woff2')}")`);
 
 // "</script" would end the element early; in JavaScript "<\/script" means the same
-const script = src => ['docx', 'xlsx']
+const script = src => ['docx', 'xlsx', 'pptx']
   .map(type => `from-another-program.${type}`)
   .reduce((code, name) => replace(code, name, () => dataUri(name, 'application/octet-stream')), text(src))
   .replace(/<\/script/gi, '<\\/script');

@@ -1,9 +1,9 @@
 # web-ui-kit
 
 **The hard parts of a web application, ready to drop in.** A complete document editor. A real spreadsheet with formulas and
-charts. A data grid that scrolls 100,000 rows. All of it runs in the browser, on your page, in your theme.
+charts. Slides with a full-screen show. A data grid that scrolls 100,000 rows. All of it runs in the browser, on your page, in your theme.
 
-- **Your data stays with you.** Documents and workbooks are opened, edited and saved in the browser. No server, no account,
+- **Your data stays with you.** Documents, workbooks and slides are opened, edited and saved in the browser. No server, no account,
   no upload.
 - **No third-party engine.** The core has no runtime dependencies: the editors, the formula engine, the chart drawing and the
   PDF writer are all in this repository. One optional extra: `hls.js`, only for live camera streams in the dewarp viewer.
@@ -18,10 +18,10 @@ cd core && npm install
 cd ../angular && npm install && npm run demo      # http://localhost:4200
 ```
 
-The demo holds the text editor and the spreadsheet. `npm run demo:single` packs it into one `index.html` of about 700 KB
-gzipped, which opens from a disk without a server.
+The demo holds the text editor, the spreadsheet and the presentation. `npm run demo:single` packs it into one `index.html` of
+about 800 KB gzipped, which opens from a disk without a server.
 
-## The two big ones
+## The three big ones
 
 ### Text editor: `ui-text-editor`
 
@@ -53,20 +53,35 @@ A workbook in one tag. It calculates as you type and reads and writes `.xlsx` fi
 
 [Read more](angular/lib/spreadsheet/README.md)
 
+### Presentation: `ui-presentation`
+
+Slides in one tag. It edits them, plays them over the whole screen, and reads and writes `.pptx` files.
+
+```html
+<ui-presentation style="height: 100vh" [(presentation)]="deck" />
+```
+
+- **Design:** six themes and six layouts. Change the theme, and every slide follows with its colors, fonts and charts.
+- **On the slide:** text, shapes, connectors, pictures, tables and charts. Drag, size and turn them, with lines that show what is even.
+- **Show:** full screen, with transitions, links and keys for the speaker. Notes stand under each slide.
+- **From code:** build a presentation from your own data, and save it as a file.
+
+[Read more](angular/lib/presentation/README.md)
+
 ### Two sets of controls
 
-Both editors come with two familiar layouts, and the `controls` input chooses between them:
+All three come with two familiar layouts, and the `controls` input chooses between them:
 
 | Layout | What people see |
 | --- | --- |
 | Panel (the default) | A slim toolbar, and a panel beside the content that shows what fits the selection. |
 | Ribbon | Tabs across the top, with the commands of each tab in a row. |
 
-Both editors also have a read-only mode, zoom, and a `save` input that sends the finished file wherever you want it. Documents
-and workbooks are plain data, so you can build, store and compare them in code.
+All three also have a read-only mode, zoom, and a `save` input that sends the finished file wherever you want it. Documents,
+workbooks and slides are plain data, so you can build, store and compare them in code.
 
-Each editor keeps the content that it supports. When it opens a file with anything else, it says what it leaves out before you
-save. The full lists are in the two guides above.
+Each keeps the content that it supports. When it opens a file with anything else, it says what it leaves out before you
+save. The full lists are in the three guides above.
 
 ## Everything else in the box
 
