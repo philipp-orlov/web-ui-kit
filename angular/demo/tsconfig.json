@@ -1,0 +1,5 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": { "outDir": "../out-tsc/demo", "types": [], "paths": { "@web-ui-kit/angular/*": ["../lib/*"] } },
+  "include": ["src/**/*.ts"]
+}

@@ -1,0 +1,230 @@
+// A column: the ribbon, the find bar and the notices, the pages, the status bar. Only the pages scroll. The pages themselves are
+// styled by @web-ui-kit/core/word, for they are paper in a dark theme too.
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface);
+  font: var(--mat-sys-body-medium);
+}
+
+.ribbon {
+  flex: none;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+  background: var(--mat-sys-surface-container-low);
+}
+
+.bar,
+.tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 4px 8px;
+}
+
+.tools {
+  min-height: 40px;
+  border-top: 1px solid var(--mat-sys-outline-variant);
+
+  ui-select,
+  ui-combo {
+    margin-right: 4px;
+  }
+}
+
+.ribbon,
+.find,
+.notice {
+  --mat-icon-button-state-layer-size: 32px;
+  --mat-icon-button-icon-size: 20px;
+  --mat-button-text-container-height: 32px;
+
+  .mat-mdc-icon-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border-radius: 6px;
+  }
+
+  .on {
+    background: var(--mat-sys-secondary-container);
+    color: var(--mat-sys-on-secondary-container);
+  }
+}
+
+.line {
+  width: 1px;
+  height: 22px;
+  margin: 0 6px;
+  background: var(--mat-sys-outline-variant);
+}
+
+.tinted {
+  box-sizing: border-box;
+  border-bottom: 4px solid transparent;
+}
+
+.tabs {
+  display: flex;
+  gap: 2px;
+
+  button {
+    height: 32px;
+    padding: 0 12px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: none;
+    color: var(--mat-sys-on-surface-variant);
+    font: var(--mat-sys-label-large);
+    cursor: pointer;
+
+    &:hover {
+      color: var(--mat-sys-on-surface);
+    }
+
+    &[aria-selected='true'] {
+      border-bottom-color: var(--mat-sys-primary);
+      color: var(--mat-sys-primary);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--mat-sys-primary);
+      outline-offset: -2px;
+    }
+  }
+}
+
+input[type='text'],
+.name {
+  box-sizing: border-box;
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 4px;
+  background: var(--mat-sys-surface);
+  color: inherit;
+  font: inherit;
+}
+
+.name {
+  flex: 0 1 240px;
+  min-width: 80px;
+  margin-left: auto;
+  border-color: transparent;
+  background: none;
+  text-align: right;
+
+  &:hover,
+  &:focus {
+    border-color: var(--mat-sys-outline-variant);
+  }
+}
+
+.find,
+.notice,
+.status {
+  display: flex;
+  flex: none;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 4px 12px;
+}
+
+.find {
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+
+  .found {
+    min-width: 64px;
+    color: var(--mat-sys-on-surface-variant);
+  }
+}
+
+.notice {
+  flex-wrap: nowrap;
+  background: var(--mat-sys-tertiary-container);
+  color: var(--mat-sys-on-tertiary-container);
+
+  &.error {
+    background: var(--mat-sys-error-container);
+    color: var(--mat-sys-on-error-container);
+  }
+
+  span {
+    flex: 1;
+  }
+
+  mat-icon {
+    flex: none;
+  }
+}
+
+.canvas {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 20px;
+  background: var(--mat-sys-surface-container-highest);
+}
+
+.status {
+  gap: 16px;
+  border-top: 1px solid var(--mat-sys-outline-variant);
+  background: var(--mat-sys-surface-container-low);
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-body-small);
+}
+
+.unsaved {
+  color: var(--mat-sys-tertiary);
+}
+
+label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.percent {
+  width: 44px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.spacer {
+  flex: 1;
+}
+
+// in a menu's overlay, but still this component's template
+.ui-word-table-sizes {
+  padding: 4px 12px;
+  color: var(--mat-sys-on-surface);
+  font: var(--mat-sys-body-small);
+  text-align: center;
+
+  .cells {
+    display: grid;
+    grid-template-columns: repeat(8, 20px);
+    margin-bottom: 6px;
+
+    button {
+      height: 20px;
+      padding: 0;
+      border: 2px solid var(--mat-sys-surface-container);
+      background: var(--mat-sys-outline-variant);
+      cursor: pointer;
+
+      &.on {
+        background: var(--mat-sys-primary);
+      }
+    }
+  }
+}

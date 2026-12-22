@@ -57,6 +57,10 @@
     "./image": {
       "types": "./dist/image/index.d.ts",
       "default": "./dist/image/index.js"
+    },
+    "./word": {
+      "types": "./dist/word/index.d.ts",
+      "default": "./dist/word/index.js"
     }
   },
   "scripts": {

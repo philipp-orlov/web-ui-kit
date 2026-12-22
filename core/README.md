@@ -14,6 +14,7 @@ point: every UI layer renders the same logic.
 | `@web-ui-kit/core/dom` | `downloadBlob`, `downloadText`, `downloadBytes`. |
 | `@web-ui-kit/core/hex` | Hex-dump layout: offsets, bytes, characters, regions, selection. |
 | `@web-ui-kit/core/split` | Split-pane sizing: `sashTarget`, `fitPanes`. |
+| `@web-ui-kit/core/word` | A word processor: the document as immutable data, editing commands, `readDocx` / `writeDocx`, HTML for the clipboard, find and replace, and `WordEditor` (pages in any element). |
 | `@web-ui-kit/core/dewarp` | Fisheye lens models, view maths and clamping, source detection and HLS, the WebGL 2 `DewarpRenderer`. |
 
 ```sh

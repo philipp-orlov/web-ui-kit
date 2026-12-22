@@ -1,0 +1,193 @@
+<ng-template #tools let-list>
+  @for (t of list; track t.icon) {
+    <button mat-icon-button type="button" [class.on]="t.on?.()" [attr.aria-pressed]="t.on ? t.on() : null" [attr.aria-label]="t.label" [matTooltip]="t.label" [disabled]="t.off?.() ?? false" (click)="t.run()">
+      <mat-icon>{{ t.icon }}</mat-icon>
+    </button>
+  }
+</ng-template>
+
+@if (!readonly()) {
+  <div class="ribbon" (mousedown)="keepFocus($event)">
+    <div class="bar">
+      <button mat-icon-button type="button" aria-label="New" matTooltip="New" (click)="newFile()"><mat-icon>note_add</mat-icon></button>
+      <button mat-icon-button type="button" aria-label="Open" matTooltip="Open a Word file" (click)="filePicker.click()"><mat-icon>folder_open</mat-icon></button>
+      <button mat-icon-button type="button" class="save" aria-label="Save" matTooltip="Save as a Word file" [disabled]="busy()" (click)="saveFile()"><mat-icon>save</mat-icon></button>
+      <button mat-icon-button type="button" aria-label="Print" matTooltip="Print or save as PDF" (click)="print()"><mat-icon>print</mat-icon></button>
+      <span class="line"></span>
+      <button mat-icon-button type="button" aria-label="Undo" matTooltip="Undo" [disabled]="!history().undo" (click)="undo()"><mat-icon>undo</mat-icon></button>
+      <button mat-icon-button type="button" aria-label="Redo" matTooltip="Redo" [disabled]="!history().redo" (click)="redo()"><mat-icon>redo</mat-icon></button>
+      <span class="line"></span>
+      <div class="tabs" role="tablist" aria-label="Ribbon">
+        <button type="button" role="tab" [attr.aria-selected]="tab() === 'home'" (click)="tab.set('home')">Home</button>
+        <button type="button" role="tab" [attr.aria-selected]="tab() === 'insert'" (click)="tab.set('insert')">Insert</button>
+        <button type="button" role="tab" [attr.aria-selected]="tab() === 'layout'" (click)="tab.set('layout')">Layout</button>
+        @if (info().table) {
+          <button type="button" role="tab" [attr.aria-selected]="tab() === 'table'" (click)="tab.set('table')">Table</button>
+        }
+      </div>
+      <input class="name" aria-label="File name" spellcheck="false" [value]="fileName()" (change)="fileName.set($any($event.target).value)" />
+      <input #filePicker type="file" hidden accept=".docx" (change)="pickFile($event)" />
+      <input #picturePicker type="file" hidden accept="image/*" (change)="pickPicture($event)" />
+    </div>
+
+    <div class="tools" role="tabpanel">
+      @switch (tab()) {
+        @case ('home') {
+          <ui-select class="style" [options]="styles()" [value]="info().style ?? ''" [width]="140" (valueChange)="setStyle($event)" />
+          <ui-combo class="font" placeholder="Font" [suggestions]="fonts()" [value]="info().text.font ?? ''" [width]="160" (valueChange)="$event && setTextStyle({ font: $event })" />
+          <ui-combo class="size" placeholder="Size" [suggestions]="sizes" [value]="info().text.size ? '' + info().text.size : ''" [width]="72" (valueChange)="setSize($event)" />
+          <span class="line"></span>
+          <ng-container [ngTemplateOutlet]="tools" [ngTemplateOutletContext]="{ $implicit: textTools }" />
+          <button mat-icon-button type="button" aria-label="Text color" matTooltip="Text color" [matMenuTriggerFor]="colorMenu" [matMenuTriggerRestoreFocus]="false">
+            <mat-icon [style.border-bottom-color]="info().text.color ?? '#000000'" class="tinted">format_color_text</mat-icon>
+          </button>
+          <button mat-icon-button type="button" aria-label="Highlight" matTooltip="Highlight" [matMenuTriggerFor]="highlightMenu" [matMenuTriggerRestoreFocus]="false">
+            <mat-icon [style.border-bottom-color]="info().text.highlight ?? 'transparent'" class="tinted">border_color</mat-icon>
+          </button>
+          <span class="line"></span>
+          <ng-container [ngTemplateOutlet]="tools" [ngTemplateOutletContext]="{ $implicit: alignTools }" />
+          <button mat-icon-button type="button" aria-label="Line and paragraph spacing" matTooltip="Line and paragraph spacing" [matMenuTriggerFor]="spacingMenu" [matMenuTriggerRestoreFocus]="false"><mat-icon>format_line_spacing</mat-icon></button>
+          <button mat-icon-button type="button" aria-label="Paragraph shading" matTooltip="Paragraph shading" [matMenuTriggerFor]="shadingMenu" [matMenuTriggerRestoreFocus]="false"><mat-icon>format_color_fill</mat-icon></button>
+          <span class="line"></span>
+          <button mat-icon-button type="button" aria-label="Bullets" matTooltip="Bullets" [class.on]="isBullet()" [matMenuTriggerFor]="bulletMenu" [matMenuTriggerRestoreFocus]="false"><mat-icon>format_list_bulleted</mat-icon></button>
+          <button mat-icon-button type="button" aria-label="Numbering" matTooltip="Numbering" [class.on]="isNumber()" [matMenuTriggerFor]="numberMenu" [matMenuTriggerRestoreFocus]="false"><mat-icon>format_list_numbered</mat-icon></button>
+          <ng-container [ngTemplateOutlet]="tools" [ngTemplateOutletContext]="{ $implicit: indentTools }" />
+          <span class="line"></span>
+          <button mat-icon-button type="button" aria-label="Find and replace" matTooltip="Find and replace" (click)="openFind()"><mat-icon>search</mat-icon></button>
+        }
+        @case ('insert') {
+          <button mat-button type="button" [disabled]="!!info().table" [matMenuTriggerFor]="tableMenu" [matMenuTriggerRestoreFocus]="false"><mat-icon>grid_on</mat-icon>Table</button>
+          <button mat-button type="button" (click)="picturePicker.click()"><mat-icon>image</mat-icon>Picture</button>
+          @if (info().image) {
+            <button mat-button type="button" (click)="editPicture()"><mat-icon>photo_size_select_large</mat-icon>Picture size</button>
+          }
+          <button mat-button type="button" (click)="editLink()"><mat-icon>link</mat-icon>Link</button>
+          <span class="line"></span>
+          <button mat-button type="button" [disabled]="!!info().table" (click)="pageBreak()"><mat-icon>insert_page_break</mat-icon>Page break</button>
+          <button mat-button type="button" (click)="rule()"><mat-icon>horizontal_rule</mat-icon>Line</button>
+          <span class="line"></span>
+          <button mat-button type="button" (click)="banner('header')"><mat-icon>vertical_align_top</mat-icon>Header</button>
+          <button mat-button type="button" (click)="banner('footer')"><mat-icon>vertical_align_bottom</mat-icon>Footer</button>
+        }
+        @case ('layout') {
+          <button mat-button type="button" [matMenuTriggerFor]="paperMenu" [matMenuTriggerRestoreFocus]="false"><mat-icon>description</mat-icon>Paper size</button>
+          <button mat-button type="button" [matMenuTriggerFor]="orientationMenu" [matMenuTriggerRestoreFocus]="false"><mat-icon>screen_rotation</mat-icon>Orientation</button>
+          <button mat-button type="button" [matMenuTriggerFor]="marginMenu" [matMenuTriggerRestoreFocus]="false"><mat-icon>margin</mat-icon>Margins</button>
+        }
+        @case ('table') {
+          @for (group of tableTools; track $index) {
+            <ng-container [ngTemplateOutlet]="tools" [ngTemplateOutletContext]="{ $implicit: group }" />
+            <span class="line"></span>
+          }
+          <button mat-button type="button" [matMenuTriggerFor]="cellMenu" [matMenuTriggerRestoreFocus]="false"><mat-icon>format_color_fill</mat-icon>Shading</button>
+          <button mat-button type="button" [matMenuTriggerFor]="borderMenu" [matMenuTriggerRestoreFocus]="false"><mat-icon>border_all</mat-icon>Borders</button>
+          <button mat-button type="button" [matMenuTriggerFor]="deleteMenu" [matMenuTriggerRestoreFocus]="false"><mat-icon>delete</mat-icon>Delete</button>
+        }
+      }
+    </div>
+  </div>
+}
+
+@if (finding()) {
+  <div class="find" role="search" (keydown.escape)="closeFind()">
+    <input #findField type="text" aria-label="Find" placeholder="Find" [value]="query()" (input)="query.set($any($event.target).value); search()" (keydown.enter)="step($any($event).shiftKey ? -1 : 1)" />
+    <span class="found" role="status">{{ matches().length > 0 ? matchIndex() + 1 + ' of ' + matches().length : query() ? 'Not found' : '' }}</span>
+    <button mat-icon-button type="button" aria-label="Previous match" (click)="step(-1)"><mat-icon>keyboard_arrow_up</mat-icon></button>
+    <button mat-icon-button type="button" aria-label="Next match" (click)="step(1)"><mat-icon>keyboard_arrow_down</mat-icon></button>
+    <label><input type="checkbox" [checked]="matchCase()" (change)="matchCase.set(!matchCase()); search()" /> Match case</label>
+    <label><input type="checkbox" [checked]="wholeWords()" (change)="wholeWords.set(!wholeWords()); search()" /> Whole words</label>
+    @if (!readonly()) {
+      <span class="line"></span>
+      <input type="text" aria-label="Replace with" placeholder="Replace with" [value]="replacement()" (input)="replacement.set($any($event.target).value)" (keydown.enter)="replaceOne()" />
+      <button mat-button type="button" [disabled]="matches().length === 0" (click)="replaceOne()">Replace</button>
+      <button mat-button type="button" [disabled]="matches().length === 0" (click)="replaceAll()">Replace all</button>
+    }
+    <span class="spacer"></span>
+    <button mat-icon-button type="button" aria-label="Close find" (click)="closeFind()"><mat-icon>close</mat-icon></button>
+  </div>
+}
+
+@if (problem()) {
+  <div class="notice error" role="alert">
+    <mat-icon>error_outline</mat-icon><span>{{ problem() }}</span>
+    <button mat-icon-button type="button" aria-label="Dismiss" (click)="problem.set(null)"><mat-icon>close</mat-icon></button>
+  </div>
+}
+@if (losses().length > 0) {
+  <div class="notice" role="status">
+    <mat-icon>warning_amber</mat-icon><span>Saving over the original file loses what this editor does not keep. {{ losses().join(' ') }}</span>
+    <button mat-icon-button type="button" aria-label="Dismiss" (click)="losses.set([])"><mat-icon>close</mat-icon></button>
+  </div>
+}
+
+<div #canvas class="canvas"></div>
+
+<div class="status">
+  <span class="pages">{{ pages() }} {{ pages() === 1 ? 'page' : 'pages' }}</span>
+  <span class="words">{{ count().words }} words</span>
+  <span>{{ count().characters }} characters</span>
+  @if (unsaved()) {
+    <span class="unsaved">Not saved</span>
+  }
+  <span class="spacer"></span>
+  @if (!readonly()) {
+    <label><input type="checkbox" [checked]="spellcheck()" (change)="spellcheck.set(!spellcheck())" /> Check spelling</label>
+  }
+  <input type="range" aria-label="Zoom" min="50" max="200" step="10" [value]="zoom()" (input)="zoom.set(+$any($event.target).value)" />
+  <button type="button" class="percent" title="Back to 100%" (click)="zoom.set(100)">{{ zoom() }}%</button>
+</div>
+
+<mat-menu #colorMenu><ui-word-colors [colors]="textColors" [value]="info().text.color" (pick)="setTextStyle({ color: $event })" /></mat-menu>
+<mat-menu #highlightMenu><ui-word-colors none="No highlight" [colors]="highlightColors" [value]="info().text.highlight" (pick)="setTextStyle({ highlight: $event })" /></mat-menu>
+<mat-menu #shadingMenu><ui-word-colors none="No shading" [colors]="fillColors" [value]="info().format.shading" (pick)="setFormat({ shading: $event })" /></mat-menu>
+<mat-menu #cellMenu><ui-word-colors none="No shading" [colors]="fillColors" [value]="info().table?.shading" (pick)="shade($event)" /></mat-menu>
+<mat-menu #borderMenu><ui-word-colors none="No borders" [colors]="textColors" [value]="info().table?.table?.border" (pick)="border($event)" /></mat-menu>
+
+<mat-menu #spacingMenu>
+  @for (h of lineHeights; track h) {
+    <button mat-menu-item (click)="setFormat({ lineHeight: h })"><mat-icon>{{ info().format.lineHeight === h ? 'check' : '' }}</mat-icon>{{ h.toFixed(h === 1.08 || h === 1.15 ? 2 : 1) }}</button>
+  }
+  <button mat-menu-item (click)="toggleSpace('spaceBefore')"><mat-icon>vertical_align_top</mat-icon>{{ info().format.spaceBefore ? 'Remove' : 'Add' }} space before</button>
+  <button mat-menu-item (click)="toggleSpace('spaceAfter')"><mat-icon>vertical_align_bottom</mat-icon>{{ info().format.spaceAfter ? 'Remove' : 'Add' }} space after</button>
+</mat-menu>
+<mat-menu #bulletMenu>
+  @for (p of bulletPresets; track p.preset) {
+    <button mat-menu-item (click)="list(p.preset)"><mat-icon>{{ info().list === p.preset ? 'check' : '' }}</mat-icon>{{ p.label }}</button>
+  }
+</mat-menu>
+<mat-menu #numberMenu>
+  @for (p of numberPresets; track p.preset) {
+    <button mat-menu-item (click)="list(p.preset)"><mat-icon>{{ info().list === p.preset ? 'check' : '' }}</mat-icon>{{ p.label }}</button>
+  }
+  <button mat-menu-item [disabled]="!isNumber()" (click)="restartNumbering()"><mat-icon>restart_alt</mat-icon>Start again from here</button>
+</mat-menu>
+<mat-menu #tableMenu (closed)="tableSize.set({ rows: 0, columns: 0 })">
+  <div class="ui-word-table-sizes" (keydown.tab)="$event.stopPropagation()" (keydown.shift.tab)="$event.stopPropagation()">
+    <div class="cells">
+      @for (s of tableSizes; track $index) {
+        <button type="button" [class.on]="s.rows <= tableSize().rows && s.columns <= tableSize().columns" [attr.aria-label]="s.rows + ' rows, ' + s.columns + ' columns'" (pointerenter)="tableSize.set(s)" (focus)="tableSize.set(s)" (click)="insertTable(s.rows, s.columns)"></button>
+      }
+    </div>
+    {{ tableSize().rows > 0 ? tableSize().rows + ' × ' + tableSize().columns : 'Rows × columns' }}
+  </div>
+</mat-menu>
+<mat-menu #deleteMenu>
+  @for (d of deleteTools; track d.edit) {
+    <button mat-menu-item (click)="editTable(d.edit)">{{ d.label }}</button>
+  }
+</mat-menu>
+<mat-menu #paperMenu>
+  @for (p of paperNames; track p) {
+    <button mat-menu-item (click)="paper(p)"><mat-icon>{{ isPaper(p) ? 'check' : '' }}</mat-icon>{{ p }}</button>
+  }
+</mat-menu>
+<mat-menu #orientationMenu>
+  <button mat-menu-item (click)="landscape(false)"><mat-icon>crop_portrait</mat-icon>Portrait</button>
+  <button mat-menu-item (click)="landscape(true)"><mat-icon>crop_landscape</mat-icon>Landscape</button>
+</mat-menu>
+<mat-menu #marginMenu>
+  <button mat-menu-item (click)="margins(1, 1)">Normal (1")</button>
+  <button mat-menu-item (click)="margins(0.5, 0.5)">Narrow (0.5")</button>
+  <button mat-menu-item (click)="margins(1, 2)">Wide (2" at the sides)</button>
+  <button mat-menu-item (click)="customMargins()">Custom…</button>
+</mat-menu>

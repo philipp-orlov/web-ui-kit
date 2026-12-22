@@ -30,6 +30,39 @@
           }
         }
       }
+    },
+    "demo": {
+      "projectType": "application",
+      "root": "demo",
+      "sourceRoot": "demo/src",
+      "prefix": "app",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "demo/src/main.ts",
+            "index": "demo/src/index.html",
+            "tsConfig": "demo/tsconfig.json",
+            "outputPath": "demo/dist",
+            "inlineStyleLanguage": "scss",
+            "assets": [{ "glob": "**/*", "input": "demo/public" }],
+            "styles": ["material-icons/iconfont/filled.css", "@fontsource/roboto/400.css", "@fontsource/roboto/500.css", "demo/src/styles.scss"]
+          },
+          "configurations": {
+            "production": { "outputHashing": "all" },
+            "development": { "optimization": false, "extractLicenses": false, "sourceMap": true }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "configurations": {
+            "production": { "buildTarget": "demo:build:production" },
+            "development": { "buildTarget": "demo:build:development" }
+          },
+          "defaultConfiguration": "development"
+        }
+      }
     }
   }
 }

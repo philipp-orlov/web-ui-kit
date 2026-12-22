@@ -1,0 +1,74 @@
+# word-editor
+
+A small word processor in the manner of Microsoft Word. It reads and writes `.docx` files in the browser, with no server and
+no third-party library.
+
+```html
+<ui-word-editor style="height: 100vh" [(document)]="document" [(fileName)]="name" (opened)="onOpened($event)" />
+```
+
+```ts
+import { WordEditorComponent, createDocument, paragraph, text } from '@web-ui-kit/angular/word-editor';
+
+document = signal(createDocument([
+  paragraph('Report', 'Title'),
+  paragraph([text('All is '), text('well', { bold: true }), text('.')]),
+]));
+```
+
+The element fills its box: give it a height. The icons need the Material Icons font, as the other components do.
+
+| Member | What it does |
+| --- | --- |
+| `document` (two-way) | The document, a `WordDocument`. It is plain data: keep it as JSON if you like. Every edit sets a new object. |
+| `fileName` (two-way) | The name that the file is saved under. |
+| `readonly` | Shows the pages without the ribbon. Text can be selected, copied and searched. |
+| `save` | What Save does with `{ name, bytes }`. The default downloads the file. Return a promise to send it to a server; a rejection is shown. |
+| `opened` | A file was opened. `warnings` name the content that the editor does not keep. |
+| `open(data, name?)` | Shows a `.docx` file (a `Blob` or bytes). Rejects with a sentence for the person. |
+| `toDocx()` | The document as the bytes of a `.docx` file. |
+
+## What it can do
+
+- Text: font, size, bold, italic, underline, strikethrough, subscript, superscript, color, highlight, links.
+- Paragraphs: styles, alignment, indents, line spacing, space before and after, shading, a line across the page.
+- Lists: bullets, numbers and outline numbers on nine levels.
+- Tables: merged cells, shading, borders, heading rows, column widths by dragging.
+- Pictures: inserted, pasted or dropped, resized by dragging, with a description.
+- Pages: paper size, orientation, margins, page breaks, header and footer with page numbers, zoom, print (or PDF).
+- Find and replace, undo and redo, copy and paste with Word and web pages, the browser's spell checker.
+
+| Keys (⌘ on a Mac) | |
+| --- | --- |
+| Ctrl+B, I, U; Ctrl+Shift+X | Bold, italic, underline; strikethrough |
+| Ctrl+Shift+L, E, R, J | Align left, center, right, justify |
+| Ctrl+Alt+1 to 4; Ctrl+Alt+0 | Headings; body text |
+| Ctrl+Shift+7, 8 | Numbers, bullets |
+| Tab, Shift+Tab | List level, indent, table cell |
+| Ctrl+K, F, S | Link, find, save |
+
+## What it does not keep
+
+WARNING: Saving over a file that was opened loses the content below. The editor names what it found in a notice, and
+`opened` passes the same sentences on.
+
+- Comments, footnotes, endnotes, text boxes, shapes, charts and embedded objects are left out.
+- Tracked changes are accepted. Fields, such as a table of contents, become plain text. Equations become plain text.
+- A header or footer keeps its text and page numbers, not its formatting or pictures.
+- One page setup holds for the whole document. Text columns are joined into one.
+- A table inside a table becomes text. A table has one border color.
+
+These details change without a notice: borders of single cells, tab stops, character spacing, the color of paragraph borders,
+exact line heights, custom styles for characters and tables (their look is kept, their names are not).
+
+Page breaks on the screen can differ from Word's. A paragraph or a table that does not fit moves to the next page as a whole,
+where Word splits it. Printing splits them.
+
+## Using the parts
+
+`@web-ui-kit/core/word` holds everything but the ribbon, without a framework: the document model, every edit as a function
+from one `EditorState` to the next, `readDocx` and `writeDocx`, and `WordEditor`, which puts the pages into any element.
+
+## Demo
+
+`npm run demo` in `angular/` serves a page that shows every feature: http://localhost:4200.

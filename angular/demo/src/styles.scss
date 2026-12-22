@@ -1,0 +1,7 @@
+@use '@angular/material' as mat;
+@use '../../lib/styles/theme' as ui;
+
+html {
+  @include ui.theme(mat.$azure-palette, $density: -1);
+}
+@include ui.globals;
