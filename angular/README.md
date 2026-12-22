@@ -14,8 +14,8 @@ theme. Each entry point re-exports the core types it uses, so an app needs one i
 | `@web-ui-kit/angular/dialogs` | `ui-confirm-dialog` (`ConfirmDialogComponent`, opened with `MatDialog`). |
 | `@web-ui-kit/angular/hex-dump` | `ui-hex-dump`. |
 | `@web-ui-kit/angular/upload` | `ui-upload`: choose or drop files, check them, send them a few at a time, a progress bar for each, the server's answer in words. See [lib/upload/README.md](lib/upload/README.md). |
-| `@web-ui-kit/angular/text-editor` | `ui-text-editor`: a small word processor, with controls as in Apple Pages or Microsoft Word, that reads and writes `.docx` files. See [lib/text-editor/README.md](lib/text-editor/README.md). |
-| `@web-ui-kit/angular/spreadsheet` | `ui-spreadsheet`: a small spreadsheet, with controls as in Apple Numbers or Microsoft Excel, that reads and writes `.xlsx` files. See [lib/spreadsheet/README.md](lib/spreadsheet/README.md). |
+| `@web-ui-kit/angular/text-editor` | `ui-text-editor`: a small word processor, with a panel or a ribbon of controls, that reads and writes `.docx` files. See [lib/text-editor/README.md](lib/text-editor/README.md). |
+| `@web-ui-kit/angular/spreadsheet` | `ui-spreadsheet`: a small spreadsheet, with a panel or a ribbon of controls, that reads and writes `.xlsx` files. See [lib/spreadsheet/README.md](lib/spreadsheet/README.md). |
 | `@web-ui-kit/angular/editor-controls` | The small controls that these two share: `ui-editor-colors`, `ui-editor-number`, `ui-editor-fields-dialog`. |
 | `@web-ui-kit/angular/dewarp-viewer` | `ui-dewarp-viewer` (`DewarpViewer`), `DEWARP_RENDERER_FACTORY`. |
 | `@web-ui-kit/angular/utils` | `binarySize` pipe. |

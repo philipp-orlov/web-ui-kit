@@ -44,7 +44,7 @@ export function sampleDocument(): WordDocument {
   return createDocument(
     [
       paragraph('A small word processor', 'Title'),
-      paragraph('Everything on these pages can be edited, saved as a Word file and opened again.', 'Subtitle'),
+      paragraph('Everything on these pages can be edited, saved as a .docx file and opened again.', 'Subtitle'),
 
       h1('Text'),
       p(
@@ -96,7 +96,7 @@ export function sampleDocument(): WordDocument {
       p('A link can lead to ', s('a web page', { link: 'https://en.wikipedia.org/wiki/Office_Open_XML' }), ' or to ', s('an e-mail address', { link: 'mailto:someone@example.com' }), '. Hold Ctrl, or ⌘ on a Mac, and click to follow it.'),
 
       paragraph('Pages', 'Heading1', { pageBreakBefore: true }),
-      p('This heading starts a new page. The Document panel, or the Layout tab of the Word controls, sets the paper size, the orientation and the margins. The header and the footer, with the page number and the number of pages, stand on every page.'),
+      p('This heading starts a new page. The Document panel, or the Layout tab of the ribbon, sets the paper size, the orientation and the margins. The header and the footer, with the page number and the number of pages, stand on every page.'),
 
       h1('Find and replace'),
       p('Find the word cat in this line: cat, Cat, concatenate. Match case leaves out the second, and Whole words the last.'),

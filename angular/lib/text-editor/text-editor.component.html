@@ -18,7 +18,7 @@
   </div>
 </ng-template>
 
-@if (!readonly() && controls() === 'pages') {
+@if (!readonly() && controls() === 'panel') {
   <div class="toolbar" role="toolbar" aria-label="Document" (mousedown)="keepFocus($event)">
     <div class="group">
       <button type="button" aria-label="New" (click)="newFile()"><mat-icon>note_add</mat-icon>New</button>
@@ -43,12 +43,12 @@
   </div>
 }
 
-@if (!readonly() && controls() === 'word') {
+@if (!readonly() && controls() === 'ribbon') {
   <div class="ribbon" (mousedown)="keepFocus($event)">
     <div class="bar">
       <button mat-icon-button type="button" aria-label="New" matTooltip="New" (click)="newFile()"><mat-icon>note_add</mat-icon></button>
-      <button mat-icon-button type="button" aria-label="Open" matTooltip="Open a Word file" (click)="filePicker.click()"><mat-icon>folder_open</mat-icon></button>
-      <button mat-icon-button type="button" class="save" aria-label="Save" matTooltip="Save as a Word file" [disabled]="busy()" (click)="saveFile()"><mat-icon>save</mat-icon></button>
+      <button mat-icon-button type="button" aria-label="Open" matTooltip="Open a .docx file" (click)="filePicker.click()"><mat-icon>folder_open</mat-icon></button>
+      <button mat-icon-button type="button" class="save" aria-label="Save" matTooltip="Save as a .docx file" [disabled]="busy()" (click)="saveFile()"><mat-icon>save</mat-icon></button>
       <button mat-icon-button type="button" aria-label="Print" matTooltip="Print or save as PDF" (click)="print()"><mat-icon>print</mat-icon></button>
       <span class="line"></span>
       <button mat-icon-button type="button" aria-label="Undo" matTooltip="Undo" [disabled]="!history().undo" (click)="undo()"><mat-icon>undo</mat-icon></button>
@@ -157,7 +157,7 @@
 
 <div class="body">
   <div #canvas class="canvas"></div>
-  @if (!readonly() && controls() === 'pages' && panel()) {
+  @if (!readonly() && controls() === 'panel' && panel()) {
     <div class="inspector" role="complementary" [attr.aria-label]="panel() === 'format' ? 'Format' : 'Document'" (mousedown)="keepFocus($event)">
       @if (panel() === 'format') {
         @if (formatTabs().length > 1) {

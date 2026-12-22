@@ -115,7 +115,7 @@ describe('docx: files of other programs', () => {
   it('explains what is wrong with a file that is no .docx', async () => {
     await expect(readDocx(new Uint8Array([0xd0, 0xcf, 0x11, 0xe0]))).rejects.toThrow('old .doc file');
     await expect(readDocx(new TextEncoder().encode('hello'))).rejects.toThrow('not a .docx file');
-    await expect(readDocx(await buildZip([{ name: 'a.txt', data: 'x' }]))).rejects.toThrow('not a Word document');
+    await expect(readDocx(await buildZip([{ name: 'a.txt', data: 'x' }]))).rejects.toThrow('not a .docx document');
   });
 });
 

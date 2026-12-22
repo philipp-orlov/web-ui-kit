@@ -13,7 +13,7 @@ import { SpreadsheetComponent, SpreadsheetControls, SpreadsheetFile, Workbook, c
 })
 class HostComponent {
   readonly workbook = signal<Workbook>(createWorkbook([createSheet('Data', [['Name', 'Units'], ['Pens', 3], ['Ink', 1], ['Paper', 2], [null, '=SUM(B2:B4)']]), createSheet('Other', [['=Data!B5*2']])]));
-  readonly controls = signal<SpreadsheetControls>('numbers');
+  readonly controls = signal<SpreadsheetControls>('panel');
   readonly readonly = signal(false);
   readonly sheet = viewChild.required(SpreadsheetComponent);
   saved: SpreadsheetFile[] = [];
@@ -21,7 +21,7 @@ class HostComponent {
   save = (file: SpreadsheetFile): void => void this.saved.push(file);
 }
 
-describe.each<SpreadsheetControls>(['numbers', 'excel'])('SpreadsheetComponent with the controls of %s', controls => {
+describe.each<SpreadsheetControls>(['panel', 'ribbon'])('SpreadsheetComponent with the controls of %s', controls => {
   const MOD = /mac/i.test(navigator.platform) ? 'Meta' : 'Control';
   let fixture: ComponentFixture<HostComponent>;
   let host: HostComponent;
@@ -118,12 +118,12 @@ describe.each<SpreadsheetControls>(['numbers', 'excel'])('SpreadsheetComponent w
 
   it('formats the selection from the controls', async () => {
     await go('B2:B4');
-    if (controls === 'numbers') await userEvent.click(button('text'));
+    if (controls === 'panel') await userEvent.click(button('text'));
     await userEvent.click(button('Bold'));
     await drawn();
     expect(host.workbook().sheets[0].cells['B4']).toEqual({ value: 2, style: { bold: true } });
     expect(button('Bold').getAttribute('aria-pressed')).toBe('true');
-    if (controls === 'numbers') await userEvent.click(button('cell'));
+    if (controls === 'panel') await userEvent.click(button('cell'));
     await userEvent.click(button('More decimals'));
     await drawn();
     expect(shown('B2')).toBe('3.0');
@@ -149,9 +149,9 @@ describe.each<SpreadsheetControls>(['numbers', 'excel'])('SpreadsheetComponent w
 
   it('sorts and filters', async () => {
     await go('B2');
-    if (controls === 'numbers') await userEvent.click(button('filter_listOrganize'));
+    if (controls === 'panel') await userEvent.click(button('filter_listOrganize'));
     else await userEvent.click(button('Data'));
-    await userEvent.click(button(controls === 'numbers' ? 'Add filter' : 'filter_alt'));
+    await userEvent.click(button(controls === 'panel' ? 'Add filter' : 'filter_alt'));
     await drawn();
     query<HTMLElement>(el, '[data-filter="0"]').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, button: 0 }));
     await vi.waitFor(() => expect(document.querySelectorAll('.filter-list label').length).toBeGreaterThan(3));
@@ -166,9 +166,9 @@ describe.each<SpreadsheetControls>(['numbers', 'excel'])('SpreadsheetComponent w
 
   it('makes a chart, and shows its controls', async () => {
     await go('A1:B4');
-    if (controls === 'numbers') await userEvent.click(button('insert_chartChart'));
+    if (controls === 'panel') await userEvent.click(button('insert_chartChart'));
     else await userEvent.click(button('Insert'));
-    if (controls === 'numbers') await userEvent.click(item('Column'));
+    if (controls === 'panel') await userEvent.click(item('Column'));
     else await userEvent.click(button('bar_chart'));
     await drawn();
     expect(host.workbook().sheets[0].charts).toMatchObject([{ kind: 'column', range: parseRange('A1:B4') }]);

@@ -29,13 +29,13 @@ export class App {
   protected readonly sheetShown = signal(false);
   protected readonly document = signal(sampleDocument());
   protected readonly documentName = signal('Sample.docx');
-  protected readonly documentControls = signal<TextEditorControls>('pages');
+  protected readonly documentControls = signal<TextEditorControls>('panel');
   protected readonly workbook = signal(sampleWorkbook());
   protected readonly workbookName = signal('Sample.xlsx');
-  protected readonly workbookControls = signal<SpreadsheetControls>('numbers');
+  protected readonly workbookControls = signal<SpreadsheetControls>('panel');
   protected readonly readonly = signal(false);
   protected readonly message = signal('');
-  protected readonly help = computed(() => (this.app() === 'editor' ? { title: 'Editor', files: 'Word', features: EDITOR_FEATURES } : { title: 'Spreadsheet', files: 'Excel', features: SPREADSHEET_FEATURES }));
+  protected readonly help = computed(() => (this.app() === 'editor' ? { title: 'Editor', files: '.docx', features: EDITOR_FEATURES } : { title: 'Spreadsheet', files: '.xlsx', features: SPREADSHEET_FEATURES }));
   private readonly editor = viewChild.required(TextEditorComponent);
   private readonly spreadsheet = viewChild(SpreadsheetComponent);
   private readonly helpDialog = viewChild.required<TemplateRef<unknown>>('helpDialog');

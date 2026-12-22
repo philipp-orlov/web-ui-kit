@@ -6,13 +6,13 @@
   <span class="message" role="status">{{ message() }}</span>
   @if (app() === 'editor') {
     <mat-button-toggle-group aria-label="Controls" hideSingleSelectionIndicator [value]="documentControls()" (change)="documentControls.set($event.value)">
-      <mat-button-toggle value="pages">Pages</mat-button-toggle>
-      <mat-button-toggle value="word">Word</mat-button-toggle>
+      <mat-button-toggle value="panel">Panel</mat-button-toggle>
+      <mat-button-toggle value="ribbon">Ribbon</mat-button-toggle>
     </mat-button-toggle-group>
   } @else {
     <mat-button-toggle-group aria-label="Controls" hideSingleSelectionIndicator [value]="workbookControls()" (change)="workbookControls.set($event.value)">
-      <mat-button-toggle value="numbers">Numbers</mat-button-toggle>
-      <mat-button-toggle value="excel">Excel</mat-button-toggle>
+      <mat-button-toggle value="panel">Panel</mat-button-toggle>
+      <mat-button-toggle value="ribbon">Ribbon</mat-button-toggle>
     </mat-button-toggle-group>
   }
   <mat-slide-toggle [checked]="readonly()" (change)="readonly.set($event.checked)">Read only</mat-slide-toggle>

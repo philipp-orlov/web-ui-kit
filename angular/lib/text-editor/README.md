@@ -1,6 +1,6 @@
 # text-editor
 
-A small word processor in the manner of Apple Pages or Microsoft Word. It reads and writes `.docx` files in the browser, with no server and
+A small word processor, with a panel or a ribbon of controls. It reads and writes `.docx` files in the browser, with no server and
 no third-party library.
 
 ```html
@@ -22,7 +22,7 @@ The element fills its box: give it a height. The icons need the Material Icons f
 | --- | --- |
 | `document` (two-way) | The document, a `WordDocument`. It is plain data: keep it as JSON if you like. Every edit sets a new object. |
 | `fileName` (two-way) | The name that the file is saved under. |
-| `controls` | `'pages'` (the default) or `'word'`. See below. |
+| `controls` | `'panel'` (the default) or `'ribbon'`. See below. |
 | `readonly` | Shows the pages without the controls. Text can be selected, copied and searched. |
 | `save` | What Save does with `{ name, bytes }`. The default downloads the file. Return a promise to send it to a server; a rejection is shown. |
 | `opened` | A file was opened. `warnings` name the content that the editor does not keep. |
@@ -32,13 +32,13 @@ The element fills its box: give it a height. The icons need the Material Icons f
 ## Controls
 
 ```html
-<ui-text-editor controls="word" />
+<ui-text-editor controls="ribbon" />
 ```
 
 | `controls` | What stands around the pages |
 | --- | --- |
-| `'pages'` | As in Apple Pages: a toolbar, and a panel beside the page. **Format** has Style and Layout for text, and tabs for the selected table, cell or picture. **Document** has Document (paper, orientation, margins) and Section (header, footer, page numbers). A second click on the button hides the panel. |
-| `'word'` | As in Microsoft Word: a ribbon with the tabs Home, Insert, Layout and Table. |
+| `'panel'` | A toolbar, and a panel beside the page. **Format** has Style and Layout for text, and tabs for the selected table, cell or picture. **Document** has Document (paper, orientation, margins) and Section (header, footer, page numbers). A second click on the button hides the panel. |
+| `'ribbon'` | A ribbon with the tabs Home, Insert, Layout and Table. |
 
 Both edit the same document in the same way, and can be exchanged at any time.
 
@@ -47,11 +47,11 @@ Both edit the same document in the same way, and can be exchanged at any time.
 - Text: font, size, bold, italic, underline, strikethrough, subscript, superscript, color, highlight, links.
 - Paragraphs: styles, alignment, indents, line spacing, space before and after, shading, a line across the page.
 - Lists: bullets, numbers and outline numbers on nine levels.
-- Tables: merged cells, shading, borders, heading rows, and the mouse as in Word (below).
+- Tables: merged cells, shading, borders, heading rows, and tools for the mouse (below).
 - Pictures: inserted, pasted or dropped, resized by dragging, with a description.
 - Pages: paper size, orientation, margins, page breaks, header and footer with page numbers, print (or PDF).
 - Zoom: a slider, and a menu with 25% to 400%, Fit width and Fit page. A fitted page follows the size of the window.
-- Find and replace, undo and redo, copy and paste with Word and web pages, the browser's spell checker.
+- Find and replace, undo and redo, copy and paste with other word processors and web pages, the browser's spell checker.
 
 | Keys (⌘ on a Mac) | |
 | --- | --- |
@@ -91,8 +91,8 @@ WARNING: Saving over a file that was opened loses the content below. The editor 
 These details change without a notice: borders of single cells, tab stops, character spacing, the color of paragraph borders,
 exact line heights, custom styles for characters and tables (their look is kept, their names are not).
 
-Page breaks on the screen can differ from Word's. A paragraph or a table that does not fit moves to the next page as a whole,
-where Word splits it. Printing splits them.
+Page breaks on the screen can differ from those of other word processors. A paragraph or a table that does not fit moves to the next page as a whole,
+where others split it. Printing splits them.
 
 ## Using the parts
 

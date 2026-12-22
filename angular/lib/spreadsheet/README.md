@@ -1,6 +1,6 @@
 # spreadsheet
 
-A small spreadsheet in the manner of Apple Numbers or Microsoft Excel. It reads and writes `.xlsx` files in the browser, with no
+A small spreadsheet, with a panel or a ribbon of controls. It reads and writes `.xlsx` files in the browser, with no
 server and no third-party library.
 
 ```html
@@ -21,7 +21,7 @@ The element fills its box: give it a height. The icons need the Material Icons f
 | --- | --- |
 | `workbook` (two-way) | The workbook, a `Workbook`. It is plain data: keep it as JSON if you like. Every edit sets a new object. |
 | `fileName` (two-way) | The name that the file is saved under. |
-| `controls` | `'numbers'` (the default) or `'excel'`. See below. |
+| `controls` | `'panel'` (the default) or `'ribbon'`. See below. |
 | `readonly` | Shows the sheets without the controls. Cells can be selected, copied and searched. |
 | `save` | What Save does with `{ name, bytes }`. The default downloads the file. Return a promise to send it to a server; a rejection is shown. |
 | `opened` | A file was opened. `warnings` name the content that the spreadsheet does not keep. |
@@ -34,24 +34,24 @@ To read a result in code, call `calculatorOf(workbook).value(sheet, row, column)
 ## Controls
 
 ```html
-<ui-spreadsheet controls="excel" />
+<ui-spreadsheet controls="ribbon" />
 ```
 
 | `controls` | What stands around the cells |
 | --- | --- |
-| `'numbers'` | As in Apple Numbers: a toolbar, the sheets above the cells, and a panel beside them. **Format** has Table, Cell and Text, or the selected chart. **Organize** has sorting and filters. A second click on the button hides the panel. |
-| `'excel'` | As in Microsoft Excel: a ribbon with the tabs Home, Insert, Data, View and Chart, and the sheets below the cells. |
+| `'panel'` | A toolbar, the sheets above the cells, and a panel beside them. **Format** has Table, Cell and Text, or the selected chart. **Organize** has sorting and filters. A second click on the button hides the panel. |
+| `'ribbon'` | A ribbon with the tabs Home, Insert, Data, View and Chart, and the sheets below the cells. |
 
 Both edit the same workbook in the same way, and can be exchanged at any time.
 
 ## What it can do
 
-- Formulas: more than 140 functions with Excel's names, references to other sheets, whole rows and columns, and help while you type.
-- Number formats: numbers, currency, percentages, dates, times, and Excel's format codes. Typed text such as `12%` sets the format.
+- Formulas: more than 140 functions with the usual names, references to other sheets, whole rows and columns, and help while you type.
+- Number formats: numbers, currency, percentages, dates, times, and format codes such as `#,##0.00`. Typed text such as `12%` sets the format.
 - Looks: font, size, color, fill, borders, alignment, wrapped text, merged cells.
 - Rows and columns: insert, delete, hide, resize, fit; the first ones can stay in sight. The formulas follow.
 - Sort, and filter by the values of a column.
-- Charts: column, bar, line, area, pie and donut. Excel gets them as real charts.
+- Charts: column, bar, line, area, pie and donut. The file holds them as real charts.
 - Sheets: add, rename, duplicate, move, delete.
 - Find and replace in all sheets, undo and redo, zoom, print (or PDF).
 

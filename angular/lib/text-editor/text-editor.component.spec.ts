@@ -11,7 +11,7 @@ import { TextEditorControls, WordDocument, TextEditorComponent, WordFile, create
 })
 class HostComponent {
   readonly document = signal<WordDocument>(createDocument([paragraph('one two')]));
-  readonly controls = signal<TextEditorControls>('pages');
+  readonly controls = signal<TextEditorControls>('panel');
   readonly readonly = signal(false);
   readonly editor = viewChild.required(TextEditorComponent);
   saved: WordFile[] = [];
@@ -19,7 +19,7 @@ class HostComponent {
   save = (file: WordFile): void => void this.saved.push(file);
 }
 
-describe.each<TextEditorControls>(['pages', 'word'])('TextEditorComponent with the controls of %s', controls => {
+describe.each<TextEditorControls>(['panel', 'ribbon'])('TextEditorComponent with the controls of %s', controls => {
   const MOD = /mac/i.test(navigator.platform) ? 'Meta' : 'Control';
   let fixture: ComponentFixture<HostComponent>;
   let el: HTMLElement;
@@ -164,7 +164,7 @@ describe.each<TextEditorControls>(['pages', 'word'])('TextEditorComponent with t
   });
 });
 
-describe('the Pages controls', () => {
+describe('the panel controls', () => {
   let fixture: ComponentFixture<HostComponent>;
   let el: HTMLElement;
 
@@ -190,7 +190,7 @@ describe('the Pages controls', () => {
   it('are the default, and give way to the ribbon', async () => {
     expect(el.querySelector('.toolbar')).not.toBeNull();
     expect(el.querySelector('.ribbon')).toBeNull();
-    fixture.componentInstance.controls.set('word');
+    fixture.componentInstance.controls.set('ribbon');
     await settle();
     expect(el.querySelector('.toolbar, .inspector')).toBeNull();
     expect(el.querySelector('.ribbon')).not.toBeNull();

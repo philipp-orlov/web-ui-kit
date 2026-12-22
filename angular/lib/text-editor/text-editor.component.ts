@@ -63,8 +63,8 @@ export interface WordFile {
   bytes: Uint8Array;
 }
 
-/** `pages`: a toolbar and the Format and Document panels beside the page, as in Apple Pages. `word`: a ribbon with tabs, as in Microsoft Word. */
-export type TextEditorControls = 'pages' | 'word';
+/** `panel`: a toolbar and the Format and Document panels beside the page. `ribbon`: a ribbon with tabs. */
+export type TextEditorControls = 'panel' | 'ribbon';
 
 /** A button of the ribbon, the toolbar or a panel. */
 interface Tool {
@@ -86,7 +86,7 @@ const MAC = typeof navigator !== 'undefined' && /mac/i.test(navigator.platform);
 const keys = (rest: string): string => (MAC ? `⌘${rest.replace('Shift+', '⇧').replace('Alt+', '⌥')}` : `Ctrl+${rest}`);
 
 /**
- * A word processor on pages of paper, in the manner of Apple Pages or Microsoft Word: text and paragraph formatting, styles, lists, tables,
+ * A word processor on pages of paper: text and paragraph formatting, styles, lists, tables,
  * pictures, links, headers and footers, find and replace. Opens and saves .docx files in the browser; no server is needed.
  *
  * The element fills its box: give it a height. The document is plain data (`WordDocument`) and binds both ways.
@@ -105,7 +105,7 @@ export class TextEditorComponent {
   /** The name that the file is saved under. */
   readonly fileName = model('Document.docx');
   /** The set of controls around the pages. */
-  readonly controls = input<TextEditorControls>('pages');
+  readonly controls = input<TextEditorControls>('panel');
   /** Shows the pages without the means to change them. */
   readonly readonly = input(false);
   /** What Save does with the finished file. The default downloads it; an application may send it to a server. A rejection is shown to the person. */
@@ -114,7 +114,7 @@ export class TextEditorComponent {
   readonly opened = output<{ name: string; warnings: string[] }>();
 
   protected readonly tab = signal<Tab>('home');
-  /** The panel beside the page, with the Pages controls. */
+  /** The panel beside the page, with the panel controls. */
   protected readonly panel = signal<'format' | 'document' | null>('format');
   protected readonly textTab = signal<'style' | 'layout'>('style');
   protected readonly documentTab = signal<'document' | 'section'>('document');
@@ -272,7 +272,7 @@ export class TextEditorComponent {
 
   // ---- for the application ----
 
-  /** Shows a Word file. Rejects, with a sentence for the person, when it cannot be read; the document then stays. */
+  /** Shows a .docx file. Rejects, with a sentence for the person, when it cannot be read; the document then stays. */
   async open(data: Blob | Uint8Array, name?: string): Promise<void> {
     const bytes = data instanceof Blob ? new Uint8Array(await data.arrayBuffer()) : data;
     const { document, warnings } = await readDocx(bytes);
@@ -422,7 +422,7 @@ export class TextEditorComponent {
     return this.numberPresets.some(p => p.preset === this.info().list);
   }
 
-  /** From the Pages list of bullets and numbers; '' is none. */
+  /** From the panel's list of bullets and numbers; '' is none. */
   protected chooseList(preset: string): void {
     this.run(s => (preset ? toggleList(s, preset as ListPreset) : removeList(s)));
   }
@@ -676,7 +676,7 @@ export class TextEditorComponent {
     this.focusSoon();
   }
 
-  // ---- the panels of the Pages controls ----
+  // ---- the panels of the panel controls ----
 
   protected togglePanel(panel: 'format' | 'document'): void {
     this.panel.update(shown => (shown === panel ? null : panel));

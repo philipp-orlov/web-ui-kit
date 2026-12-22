@@ -79,8 +79,8 @@ export interface SpreadsheetFile {
   bytes: Uint8Array;
 }
 
-/** `numbers`: a toolbar and the Format and Organize panels beside the cells, as in Apple Numbers. `excel`: a ribbon with tabs, as in Microsoft Excel. */
-export type SpreadsheetControls = 'numbers' | 'excel';
+/** `panel`: a toolbar and the Format and Organize panels beside the cells. `ribbon`: a ribbon with tabs. */
+export type SpreadsheetControls = 'panel' | 'ribbon';
 
 /** A button of the ribbon, the toolbar, a panel or a menu. */
 interface Tool {
@@ -99,7 +99,7 @@ const keys = (rest: string): string => (MAC ? `⌘${rest}` : `Ctrl+${rest}`);
 const CURRENCIES = ['$', '€', '£', '¥'];
 
 /**
- * A spreadsheet in the manner of Apple Numbers or Microsoft Excel: formulas with about 140 functions, number formats, looks,
+ * A spreadsheet: formulas with about 140 functions, number formats, looks,
  * merged cells, frozen rows and columns, sorting, filters, charts, several sheets, find and replace. Opens and saves .xlsx
  * files in the browser; no server is needed.
  *
@@ -119,7 +119,7 @@ export class SpreadsheetComponent {
   /** The name that the file is saved under. */
   readonly fileName = model('Workbook.xlsx');
   /** The set of controls around the cells. */
-  readonly controls = input<SpreadsheetControls>('numbers');
+  readonly controls = input<SpreadsheetControls>('panel');
   /** Shows the cells without the means to change them. */
   readonly readonly = input(false);
   /** What Save does with the finished file. The default downloads it; an application may send it to a server. A rejection is shown to the person. */
@@ -128,7 +128,7 @@ export class SpreadsheetComponent {
   readonly opened = output<{ name: string; warnings: string[] }>();
 
   protected readonly tab = signal<Tab>('home');
-  /** The panel beside the cells, with the Numbers controls. */
+  /** The panel beside the cells, with the panel controls. */
   protected readonly panel = signal<'format' | 'organize' | null>('format');
   protected readonly formatTab = signal<FormatTab>('cell');
   protected readonly formatTabs: FormatTab[] = ['table', 'cell', 'text'];
@@ -356,7 +356,7 @@ export class SpreadsheetComponent {
 
   // ---- for the application ----
 
-  /** Shows an Excel file. Rejects, with a sentence for the person, when it cannot be read; the workbook then stays. */
+  /** Shows an .xlsx file. Rejects, with a sentence for the person, when it cannot be read; the workbook then stays. */
   async open(data: Blob | Uint8Array, name?: string): Promise<void> {
     const bytes = data instanceof Blob ? new Uint8Array(await data.arrayBuffer()) : data;
     const { workbook, warnings } = await readXlsx(bytes);

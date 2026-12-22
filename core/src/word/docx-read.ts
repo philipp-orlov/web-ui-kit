@@ -108,7 +108,7 @@ class DocxReader {
     const main = start.replace(/^\//, '');
     const root = this.xml(main);
     const body = root && child(root, 'body');
-    if (!body) throw new Error('This file is a zip archive, but not a Word document.');
+    if (!body) throw new Error('This file is a zip archive, but not a .docx document.');
     this.folder = main.slice(0, main.lastIndexOf('/') + 1);
     this.relations = this.readRelations(this.relsOf(main));
     this.readTheme();
@@ -711,7 +711,7 @@ function base64(data: Uint8Array): string {
 
 /** Reads the bytes of a .docx file. Rejects with a sentence for the person when it is none. */
 export async function readDocx(data: Uint8Array): Promise<ReadResult> {
-  if (data[0] === 0xd0 && data[1] === 0xcf) throw new Error('This is an old .doc file or one with a password. Open it in Word and save it as .docx without a password.');
+  if (data[0] === 0xd0 && data[1] === 0xcf) throw new Error('This is an old .doc file or one with a password. Open it in a word processor and save it as .docx without a password.');
   let files: Map<string, Uint8Array>;
   try {
     files = await readZip(data);
