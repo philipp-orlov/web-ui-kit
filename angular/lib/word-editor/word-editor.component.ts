@@ -5,7 +5,7 @@ import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, afterNextRe
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
-import { MatMenuModule } from '@angular/material/menu';
+import { MatMenuModule, MatMenuTrigger } from '@angular/material/menu';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { ConfirmDialogComponent } from '@web-ui-kit/angular/dialogs';
 import { ComboComponent, SelectComponent } from '@web-ui-kit/angular/forms';
@@ -177,15 +177,19 @@ export class WordEditorComponent {
     [
       { ...this.table('call_merge', 'Merge cells', 'merge'), off: () => !this.severalCells() },
       { ...this.table('call_split', 'Split cell', 'split'), off: () => !this.info().table?.merged },
-      { ...this.table('table_rows', 'Heading row, repeated on every page', 'headerRow'), on: () => !!this.info().table?.table.rows[0].header },
+      this.table('view_column', 'Columns of equal width', 'evenColumns'),
+      { ...this.table('table_rows', 'Repeat heading row on every page', 'headerRow'), on: () => !!this.info().table?.table.rows[0].header },
     ],
   ];
+  /** Where the menu of a right click in a table opens. */
+  protected readonly menuPlace = signal({ x: 0, y: 0 });
   protected readonly deleteTools = [
     { edit: 'deleteRows', label: 'Delete rows' }, { edit: 'deleteColumns', label: 'Delete columns' }, { edit: 'deleteTable', label: 'Delete table' },
   ] as const;
 
   private readonly canvas = viewChild.required<ElementRef<HTMLElement>>('canvas');
   private readonly findField = viewChild<ElementRef<HTMLInputElement>>('findField');
+  private readonly tableTrigger = viewChild.required('tableTrigger', { read: MatMenuTrigger });
   private readonly dialog = inject(MatDialog);
   /** Made once the pages' element is there. */
   private readonly editor = signal<WordEditor | null>(null);
@@ -196,6 +200,7 @@ export class WordEditorComponent {
         document: this.document(),
         onUpdate: () => this.update(),
         onFile: file => void this.openFile(file),
+        onTableMenu: (x, y) => this.openTableMenu(x, y),
       });
       this.kept.set(this.document());
       this.editor.set(editor);
@@ -379,6 +384,12 @@ export class WordEditorComponent {
 
   protected rule(): void {
     this.run(insertRule);
+  }
+
+  private openTableMenu(x: number, y: number): void {
+    this.menuPlace.set({ x, y });
+    // the menu opens where its trigger is, once that has moved
+    setTimeout(() => this.tableTrigger().openMenu());
   }
 
   protected editTable(edit: TableEdit): void {

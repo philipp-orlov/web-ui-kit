@@ -13,8 +13,9 @@ import { Match } from './find';
 import { PICTURE_URL, fromHtml, fromPlainText, toHtml, toPlainText } from './html';
 import { inlineLength, plainText } from './inline';
 import { Banner, Block, ImageRun, WordDocument, contentWidth, isImage, safeLink, styleOf } from './model';
-import { Path, Point, Selection, clampSelection, comparePoints, isCollapsed, leaves, ordered, paragraphAt, replaceBlock, samePath } from './position';
+import { Path, Point, Selection, clampSelection, comparePoints, isCollapsed, leaves, ordered, paragraphAt, samePath } from './position';
 import { decorate, patchBlock, renderBlock } from './render';
+import { TABLE_TOOLS_CSS, TableTools } from './table-tools';
 
 export interface WordEditorOptions {
   document: WordDocument;
@@ -22,6 +23,8 @@ export interface WordEditorOptions {
   onUpdate?: () => void;
   /** A Word file was dropped on the page. */
   onFile?: (file: File) => void;
+  /** A right click in a table, at a place of the window. Without it the browser shows its own menu. */
+  onTableMenu?: (x: number, y: number) => void;
 }
 
 const PX = 96 / 72;
@@ -41,7 +44,6 @@ const EDITOR_CSS = `
 .ui-word-paper .ui-word-content { position: absolute; outline: none; cursor: text; }
 .ui-word-content table.plain td { outline: 1px dotted #bbb; }
 .ui-word-content img.selected { outline: 2px solid #1a73e8; }
-.ui-word-content.resizing, .ui-word-content.resizing * { cursor: col-resize !important; }
 .ui-word-handle { position: absolute; width: 12px; height: 12px; margin: -6px 0 0 -6px; box-sizing: border-box; border: 2px solid #fff; border-radius: 50%; background: #1a73e8; cursor: nwse-resize; touch-action: none; }
 ::highlight(ui-word-found) { background-color: #ffe08a; }
 ::highlight(ui-word-current) { background-color: #ff9632; }
@@ -65,6 +67,7 @@ export class WordEditor {
   private readonly sheets: HTMLElement;
   private readonly content: HTMLElement;
   private readonly handle: HTMLElement;
+  private readonly tables: TableTools;
   private drawn: WordDocument | null = null;
   private paths = new WeakMap<Element, Path>();
   private elements = new Map<string, HTMLElement>();
@@ -85,7 +88,7 @@ export class WordEditor {
     this.dom = host.ownerDocument;
     if (!sheet) {
       sheet = new CSSStyleSheet();
-      sheet.replaceSync(CONTENT_CSS + EDITOR_CSS);
+      sheet.replaceSync(CONTENT_CSS + EDITOR_CSS + TABLE_TOOLS_CSS);
     }
     if (!this.dom.adoptedStyleSheets.includes(sheet)) this.dom.adoptedStyleSheets = [...this.dom.adoptedStyleSheets, sheet];
     const div = (className: string): HTMLElement => Object.assign(this.dom.createElement('div'), { className });
@@ -105,6 +108,18 @@ export class WordEditor {
     this.paper.append(this.sheets, this.content, this.handle);
     this.frame.append(this.paper);
     host.append(this.frame);
+    this.tables = new TableTools({
+      frame: this.frame,
+      paper: this.paper,
+      content: this.content,
+      current: () => this.state,
+      isEditable: () => this.editable,
+      scale: () => this.scale(),
+      run: command => this.run(command),
+      choose: state => this.choose(state),
+      redraw: index => this.redraw(index),
+      track: (e, move, up) => this.track(e, move, up),
+    }, this.stop.signal);
     this.listen();
     // pictures and fonts that arrive late move the page breaks
     this.resizes = new ResizeObserver(() => this.scheduleLayout());
@@ -556,7 +571,7 @@ tr, img { break-inside: avoid; }`;
     on('copy', e => this.copy(e));
     on('cut', e => {
       this.copy(e);
-      this.run(deleteRange);
+      this.run(s => (isCollapsed(s.selection) ? null : deleteBackward(s)));
     });
     on('paste', e => {
       e.preventDefault();
@@ -570,8 +585,12 @@ tr, img { break-inside: avoid; }`;
     on('drop', e => this.drop(e));
     on('focus', () => this.drawSelection());
     on('click', e => this.click(e));
-    on('pointermove', e => this.content.classList.toggle('resizing', !!this.columnAt(e)));
-    on('pointerdown', e => this.pointerDown(e));
+    on('contextmenu', e => this.contextMenu(e));
+    on('pointerdown', e => {
+      // a press in selected cells starts another selection, where the browser would start to drag their text
+      const point = e.button === 0 && !e.shiftKey && (e.target as Element).closest('td.picked') && this.pointAt(e.clientX, e.clientY);
+      if (point) this.choose({ doc: this.state.doc, selection: { anchor: point, focus: point } });
+    });
     on('pointerdown', e => this.resizeImage(e), this.handle);
     // a press on the paper beside the text, or under its end, still means the text
     on('mousedown', e => this.pressPaper(e), this.host);
@@ -788,58 +807,36 @@ tr, img { break-inside: avoid; }`;
     this.select({ anchor: point, focus: point });
   }
 
-  /** The table column whose right edge is under the pointer. */
-  private columnAt(e: PointerEvent): { index: number; column: number } | null {
-    const td = (e.target as Element).closest('td');
-    if (!td || !this.editable) return null;
-    const box = td.getBoundingClientRect();
-    const right = box.right - e.clientX < 5;
-    if (!right && e.clientX - box.left >= 5) return null;
-    const table = td.closest('table')!;
-    const edge = (right ? box.right : box.left) - table.getBoundingClientRect().left;
-    const index = [...this.content.children].indexOf(table);
-    const block = this.state.doc.blocks[index];
-    if (block?.type !== 'table') return null;
-    let at = 0;
-    for (let column = 0; column < block.columns.length; column++) {
-      at += block.columns[column] * PX * this.scale();
-      if (Math.abs(at - edge) < 4) return { index, column };
-    }
-    return null;
-  }
-
-  private pointerDown(e: PointerEvent): void {
-    const found = this.columnAt(e);
-    if (!found || e.button !== 0) return;
-    e.preventDefault();
-    const { index, column } = found;
-    const block = this.state.doc.blocks[index];
-    if (block.type !== 'table') return;
-    const start = e.clientX;
-    const cols = this.content.children[index].querySelectorAll('col');
-    const width = (at: PointerEvent): number[] => {
-      let by = (at.clientX - start) / this.scale() / PX;
-      const next = block.columns[column + 1];
-      by = Math.max(by, 18 - block.columns[column]);
-      if (next !== undefined) by = Math.min(by, next - 18);
-      // the edge moves between two columns; the last one changes the width of the table
-      return block.columns.map((w, i) => (i === column ? w + by : i === column + 1 ? w - by : w));
-    };
-    this.track(e, move => width(move).forEach((w, i) => (cols[i].style.width = `${w}pt`)), up => {
-      const columns = width(up);
-      if (up.clientX !== start) this.run(s => ({ ...s, doc: replaceBlock(s.doc, index, { ...block, columns }) }));
-    });
-  }
-
   /** Follows the pointer until it is let go. */
-  private track(e: PointerEvent, move: (e: PointerEvent) => void, up: (e: PointerEvent) => void): void {
+  private track(e: PointerEvent, move: (e: PointerEvent) => void, up: (e: PointerEvent | null) => void): void {
     const target = e.target as Element;
     const done = new AbortController();
     const signal = AbortSignal.any([done.signal, this.stop.signal]);
     target.setPointerCapture(e.pointerId);
     target.addEventListener('pointermove', m => move(m as PointerEvent), { signal });
     target.addEventListener('pointerup', u => { done.abort(); up(u as PointerEvent); }, { signal });
-    target.addEventListener('pointercancel', () => done.abort(), { signal });
+    target.addEventListener('pointercancel', () => { done.abort(); up(null); }, { signal });
+  }
+
+  /** The menu of a table stands in the place of the browser's; with Shift, the browser's comes. */
+  private contextMenu(e: MouseEvent): void {
+    const td = (e.target as Element).closest('td');
+    if (!td || !this.editable || e.shiftKey || !this.options.onTableMenu) return;
+    e.preventDefault();
+    const point = this.pointAt(e.clientX, e.clientY);
+    if (!td.classList.contains('picked') && point) this.choose({ doc: this.state.doc, selection: { anchor: point, focus: point } });
+    this.options.onTableMenu(e.clientX, e.clientY);
+  }
+
+  private choose(state: EditorState): void {
+    this.content.focus({ preventScroll: true });
+    this.select(state.selection);
+  }
+
+  private redraw(index: number): void {
+    this.content.children[index].replaceWith(renderBlock(this.state.doc, this.state.doc.blocks[index], this.dom));
+    this.settle();
+    this.drawSelection();
   }
 
   private selectedPicture(): HTMLImageElement | null {
@@ -855,7 +852,9 @@ tr, img { break-inside: avoid; }`;
     return null;
   }
 
+  /** What stands over the text: the handle of a picture, the tools of a table. */
   private drawHandle(): void {
+    this.tables.draw();
     const picture = this.editable ? this.selectedPicture() : null;
     for (const other of this.content.querySelectorAll('img.selected')) if (other !== picture) other.classList.remove('selected');
     this.handle.hidden = !picture;
@@ -881,7 +880,7 @@ tr, img { break-inside: avoid; }`;
       picture.style.width = `${width}pt`;
       picture.style.height = `${height}pt`;
       this.drawHandle();
-    }, up => void this.run(s => updateImage(s, size(up))));
+    }, last => (last ? void this.run(s => updateImage(s, size(last))) : this.redraw(this.state.selection.focus.path[0])));
   }
 }
 

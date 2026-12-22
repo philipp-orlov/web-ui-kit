@@ -171,6 +171,19 @@
     {{ tableSize().rows > 0 ? tableSize().rows + ' × ' + tableSize().columns : 'Rows × columns' }}
   </div>
 </mat-menu>
+<span #tableTrigger="matMenuTrigger" class="menu-place" aria-hidden="true" [style.left.px]="menuPlace().x" [style.top.px]="menuPlace().y" [matMenuTriggerFor]="contextMenu" [matMenuTriggerRestoreFocus]="false"></span>
+<mat-menu #contextMenu>
+  @for (group of tableTools; track $index) {
+    @for (t of group; track t.icon) {
+      <button mat-menu-item class="compact" [disabled]="t.off?.() ?? false" (click)="t.run()"><mat-icon>{{ t.on?.() ? 'check' : t.icon }}</mat-icon>{{ t.label }}</button>
+    }
+  }
+  <button mat-menu-item class="compact" [matMenuTriggerFor]="cellMenu"><mat-icon>format_color_fill</mat-icon>Shading</button>
+  <button mat-menu-item class="compact" [matMenuTriggerFor]="borderMenu"><mat-icon>border_all</mat-icon>Borders</button>
+  @for (d of deleteTools; track d.edit) {
+    <button mat-menu-item class="compact" (click)="editTable(d.edit)"><mat-icon>delete</mat-icon>{{ d.label }}</button>
+  }
+</mat-menu>
 <mat-menu #deleteMenu>
   @for (d of deleteTools; track d.edit) {
     <button mat-menu-item (click)="editTable(d.edit)">{{ d.label }}</button>

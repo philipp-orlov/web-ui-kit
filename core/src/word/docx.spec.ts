@@ -12,6 +12,7 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJA
 function full(): WordDocument {
   const table = createTable(3, 3, 468);
   table.rows[0].header = true;
+  table.rows[1].height = 40;
   table.rows[0].cells[0].shading = '#d9e2f3';
   table.rows[2].cells[2].blocks = [paragraph('last')];
   return createDocument(

@@ -227,7 +227,9 @@ class DocxWriter {
         cells += `<w:tc><w:tcPr>${properties}</w:tcPr>${above ? '<w:p/>' : (cell.blocks.length > 0 ? cell.blocks : [paragraph()]).map(p => this.paragraph(p)).join('')}</w:tc>`;
         c += span;
       }
-      return `<w:tr>${table.rows[r].header ? '<w:trPr><w:tblHeader/></w:trPr>' : ''}${cells}</w:tr>`;
+      const { height, header } = table.rows[r];
+      const rowProperties = `${height ? `<w:trHeight w:val="${twips(height)}" w:hRule="atLeast"/>` : ''}${header ? '<w:tblHeader/>' : ''}`;
+      return `<w:tr>${rowProperties && `<w:trPr>${rowProperties}</w:trPr>`}${cells}</w:tr>`;
     });
     const borders = ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map(side).join('');
     return `<w:tbl><w:tblPr><w:tblW w:w="${width(0, table.columns.length)}" w:type="dxa"/><w:tblBorders>${borders}</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="108" w:type="dxa"/><w:right w:w="108" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${table.columns.map(w => `<w:gridCol w:w="${twips(w)}"/>`).join('')}</w:tblGrid>${rows.join('')}</w:tbl>`;

@@ -84,7 +84,7 @@ export function sampleDocument(): WordDocument {
       item('3', 2, 'as contracts and manuals do'),
 
       h1('Tables'),
-      p('Cells can be merged and shaded, and heading rows repeat on every printed page. Drag the edge of a column to change its width.'),
+      p('Cells can be merged and shaded, and heading rows repeat on every printed page. Drag the edge of a column or a row, click beside a row to select it, or right-click in a cell.'),
       salesTable(),
       p(),
 

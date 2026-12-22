@@ -592,7 +592,10 @@ class DocxReader {
     // the lines may also be given cell by cell
     const cellBorders = rowElements.flatMap(cellsOf).map(tc => child(tc, 'tcPr', 'tcBorders')).filter(b => b !== undefined);
     const border = (own ? borderColor(own) : look.border) ?? cellBorders.map(borderColor).find(b => b);
-    const rows: Omit<TableRow, 'cells'>[] = rowElements.map(row => (flag(child(row, 'trPr', 'tblHeader')) ? { header: true } : {}));
+    const rows: Omit<TableRow, 'cells'>[] = rowElements.map(row => {
+      const height = points(val(child(row, 'trPr', 'trHeight')));
+      return { ...(flag(child(row, 'trPr', 'tblHeader')) && { header: true }), ...(height && { height }) };
+    });
     if (matrix.length === 0) matrix.push(columns.map(() => ({ blocks: [paragraph()] })));
     return fromGrid({ type: 'table', columns, rows: [], ...(border && { border }) }, matrix, columns, rows);
   }

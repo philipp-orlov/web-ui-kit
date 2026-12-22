@@ -33,7 +33,7 @@ The element fills its box: give it a height. The icons need the Material Icons f
 - Text: font, size, bold, italic, underline, strikethrough, subscript, superscript, color, highlight, links.
 - Paragraphs: styles, alignment, indents, line spacing, space before and after, shading, a line across the page.
 - Lists: bullets, numbers and outline numbers on nine levels.
-- Tables: merged cells, shading, borders, heading rows, column widths by dragging.
+- Tables: merged cells, shading, borders, heading rows, and the mouse as in Word (below).
 - Pictures: inserted, pasted or dropped, resized by dragging, with a description.
 - Pages: paper size, orientation, margins, page breaks, header and footer with page numbers, zoom, print (or PDF).
 - Find and replace, undo and redo, copy and paste with Word and web pages, the browser's spell checker.
@@ -46,6 +46,21 @@ The element fills its box: give it a height. The icons need the Material Icons f
 | Ctrl+Shift+7, 8 | Numbers, bullets |
 | Tab, Shift+Tab | List level, indent, table cell |
 | Ctrl+K, F, S | Link, find, save |
+
+## Tables with the mouse
+
+| To do this | Do this |
+| --- | --- |
+| Select cells | Drag from one cell to another. The rectangle between them is selected. |
+| Select rows or columns | Click beside a row, or right above a column. Drag to select more. |
+| Select the whole table | Point at the table, then click the handle at its top left. |
+| Move the table | Drag that handle. A blue line shows where the table goes. |
+| Change a column or a row | Drag its edge. Double-click the edge of a column to fit its text. |
+| Change the whole table | Drag the square at its bottom right. |
+| Add a row or a column | Point beside or above the table at a line, then click the plus. |
+| Everything else | Right-click in a cell. Hold Shift for the browser's own menu, with its spelling suggestions. |
+
+Backspace deletes whole selected rows, columns or tables. It empties other selected cells, as the Delete key always does.
 
 ## What it does not keep
 

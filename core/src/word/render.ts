@@ -82,6 +82,7 @@ export function renderBlock(doc: WordDocument, block: Block, dom: Document): HTM
   for (const row of block.rows) {
     inHead &&= !!row.header;
     const tr = dom.createElement('tr');
+    if (row.height) tr.style.setProperty('height', `${row.height}pt`);
     tr.append(...row.cells.map(cell => renderCell(doc, block, cell, dom)));
     (inHead ? head : body).append(tr);
   }
@@ -116,7 +117,7 @@ function patchParagraph(element: HTMLElement, old: Paragraph, next: Paragraph): 
 /** Same table but for the text of some cells: only those are drawn again. */
 function patchTable(doc: WordDocument, element: HTMLTableElement, old: Table, next: Table): boolean {
   if (old.columns !== next.columns || old.border !== next.border || old.rows.length !== next.rows.length) return false;
-  if (!old.rows.every((row, r) => row.header === next.rows[r].header && row.cells.length === next.rows[r].cells.length)) return false;
+  if (!old.rows.every((row, r) => row.header === next.rows[r].header && row.height === next.rows[r].height && row.cells.length === next.rows[r].cells.length)) return false;
   next.rows.forEach((row, r) =>
     row.cells.forEach((cell, c) => {
       const was = old.rows[r].cells[c];

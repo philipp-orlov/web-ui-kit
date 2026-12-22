@@ -6,7 +6,7 @@ import { OBJECT, compact, cut, imageAt, inlineLength, plainText, styleBefore, wi
 import { LIST_PRESETS, ListPreset, newListId, presetOf } from './lists';
 import { Banner, Block, ImageRun, Inline, ListLevel, PageSetup, Paragraph, ParagraphFormat, Table, TextStyle, WordDocument, contentWidth, effectiveFormat, isImage, normalizeBlocks, paragraph, styleOf } from './model';
 import { Leaf, Path, Point, Selection, caret, comparePoints, endOf, isCollapsed, leaves, leavesBetween, ordered, paragraphAt, replaceBlock, replaceParagraph, replaceSiblings, samePath, shifted, siblings } from './position';
-import { CellRect, createTable, deleteColumns, deleteRows, fromGrid, insertColumn, insertRow, mergeCells, rectAround, sliceTable, splitCells, tableGrid } from './table';
+import { CellRect, TableGrid, createTable, deleteColumns, deleteRows, evenColumns, fromGrid, insertColumn, insertRow, mergeCells, rectAround, sliceTable, splitCells, tableGrid } from './table';
 
 export interface EditorState {
   doc: WordDocument;
@@ -30,15 +30,32 @@ const isEmpty = (p: Paragraph): boolean => inlineLength(p.content) === 0;
 
 // ---- what is selected ----
 
+/** A selection from one cell of a table to another means whole cells, those of the rectangle between them. */
+export function cellSelection(state: EditorState): TablePlace | undefined {
+  const { anchor, focus } = state.selection;
+  return samePath(anchor.path.slice(0, 3), focus.path.slice(0, 3)) ? undefined : tableAt(state);
+}
+
+function cellLeaves({ index, table, matrix, cells, rect }: TablePlace): Leaf[] {
+  const chosen = new Set(matrix.slice(rect.top, rect.bottom + 1).flatMap(line => line.slice(rect.left, rect.right + 1)));
+  return table.rows.flatMap((row, r) => row.cells.flatMap((cell, c) => (chosen.has(cells[r][c]) ? cell.blocks.map((p, i) => ({ path: [index, r, c, i], paragraph: p })) : [])));
+}
+
 /** The selected paragraphs. One that the selection only reaches the start of is not meant (a triple click ends there). */
-export function selectedLeaves({ doc, selection }: EditorState): Leaf[] {
+export function selectedLeaves(state: EditorState): Leaf[] {
+  const { doc, selection } = state;
+  const place = cellSelection(state);
+  if (place) return cellLeaves(place);
   const [from, to] = ordered(selection);
   const found = leavesBetween(doc, from.path, to.path);
   return found.length > 1 && to.offset === 0 ? found.slice(0, -1) : found;
 }
 
 /** The selected part of each paragraph, as offsets. */
-function selectedParts({ doc, selection }: EditorState): (Leaf & { from: number; to: number })[] {
+function selectedParts(state: EditorState): (Leaf & { from: number; to: number })[] {
+  const { doc, selection } = state;
+  const place = cellSelection(state);
+  if (place) return cellLeaves(place).map(leaf => ({ ...leaf, from: 0, to: inlineLength(leaf.paragraph.content) }));
   const [from, to] = ordered(selection);
   return leavesBetween(doc, from.path, to.path).map(leaf => ({
     ...leaf,
@@ -133,6 +150,12 @@ export function deleteRange(state: EditorState): EditorState {
   if (all.length > 1 && samePath(from.path, all[0].path) && from.offset === 0 && comparePoints(to, endOf(doc, all[all.length - 1].path)) === 0) {
     return at({ ...doc, blocks: [paragraph()] }, [0], 0);
   }
+  const place = cellSelection(state);
+  if (place) {
+    const { index, table, matrix, rect } = place;
+    for (const line of matrix.slice(rect.top, rect.bottom + 1)) for (const cell of line.slice(rect.left, rect.right + 1)) cell.blocks = [{ ...cell.blocks[0], content: [] }];
+    return putTable(state, index, fromGrid(table, matrix), rect.top, rect.left);
+  }
   const first = paragraphAt(doc, from.path);
   const last = paragraphAt(doc, to.path);
   const tail = cut(last.content, to.offset);
@@ -190,8 +213,16 @@ export function splitParagraph(state: EditorState): EditorState {
 const lastCharacter = (value: string): number => [...new Intl.Segmenter().segment(value)].pop()?.segment.length ?? 0;
 const firstCharacter = (value: string): number => new Intl.Segmenter().segment(value)[Symbol.iterator]().next().value?.segment.length ?? 0;
 
-/** Backspace. At the start of a paragraph it first takes away its list, indent or page break, then joins it to the one before. */
+/** Backspace, and Cut. At the start of a paragraph it first takes away its list, indent or page break, then joins it to the one before. */
 export function deleteBackward(state: EditorState): EditorState | null {
+  const place = cellSelection(state);
+  if (place) {
+    // whole rows and columns go, other cells are emptied
+    const { rect, table } = place;
+    const allRows = rect.top === 0 && rect.bottom === table.rows.length - 1;
+    const allColumns = rect.left === 0 && rect.right === table.columns.length - 1;
+    return allColumns ? editTable(state, 'deleteRows') : allRows ? editTable(state, 'deleteColumns') : deleteRange(state);
+  }
   if (!isCollapsed(state.selection)) return deleteRange(state);
   const { doc, selection } = state;
   const { path, offset } = selection.focus;
@@ -450,8 +481,16 @@ export function insertRule(state: EditorState): EditorState {
 
 // ---- tables ----
 
+interface TablePlace extends TableGrid {
+  /** Of the table among the blocks. */
+  index: number;
+  table: Table;
+  /** The cells that the selection touches. */
+  rect: CellRect;
+}
+
 /** The table that holds both ends of the selection. */
-export function tableAt({ doc, selection }: EditorState): { index: number; table: Table; matrix: Table['rows'][0]['cells'][]; cells: Table['rows'][0]['cells'][]; rect: CellRect } | undefined {
+export function tableAt({ doc, selection }: EditorState): TablePlace | undefined {
   const { anchor, focus } = selection;
   const table = doc.blocks[anchor.path[0]];
   if (table.type !== 'table' || anchor.path[0] !== focus.path[0]) return undefined;
@@ -469,13 +508,32 @@ function caretInCell(doc: WordDocument, index: number, row: number, column: numb
   return at(doc, [index, r, cells[r].indexOf(cell), 0], 0);
 }
 
+/** Puts another table in the place of the one at `index`, with the caret in the cell at a row and a column. */
+export const putTable = (state: EditorState, index: number, table: Table, row = 0, column = 0): EditorState => caretInCell(replaceBlock(state.doc, index, table), index, row, column);
+
+/** Selects the cells from one row and column of the grid to another. */
+export function selectCells(state: EditorState, index: number, { top, left, bottom, right }: CellRect): EditorState {
+  const first = caretInCell(state.doc, index, top, left).selection.anchor;
+  const last = caretInCell(state.doc, index, bottom, right).selection.anchor;
+  return { doc: state.doc, selection: { anchor: first, focus: endOf(state.doc, shifted(last.path, siblings(state.doc, last.path).length - 1)) } };
+}
+
+/** Takes the table at `index` out and puts it before the block at `to`. */
+export function moveTable(state: EditorState, index: number, to: number): EditorState | null {
+  const { blocks } = state.doc;
+  const table = blocks[index];
+  if (table.type !== 'table' || to === index || to === index + 1) return null;
+  const moved = normalizeBlocks([...blocks.slice(0, to).filter(b => b !== table), table, ...blocks.slice(to).filter(b => b !== table)]);
+  return caretInCell({ ...state.doc, blocks: moved }, moved.indexOf(table), 0, 0);
+}
+
 export function insertTable(state: EditorState, rows: number, columns: number): EditorState | null {
   if (state.selection.focus.path.length > 1 || state.selection.anchor.path.length > 1) return null;
   const next = insertFragment(state, { blocks: [createTable(rows, columns, contentWidth(state.doc.page))], lists: {} });
   return at(next.doc, [next.selection.focus.path[0] - 1, 0, 0, 0], 0);
 }
 
-export type TableEdit = 'rowAbove' | 'rowBelow' | 'columnLeft' | 'columnRight' | 'deleteRows' | 'deleteColumns' | 'deleteTable' | 'merge' | 'split' | 'headerRow';
+export type TableEdit = 'rowAbove' | 'rowBelow' | 'columnLeft' | 'columnRight' | 'deleteRows' | 'deleteColumns' | 'deleteTable' | 'merge' | 'split' | 'evenColumns' | 'headerRow';
 
 export function editTable(state: EditorState, edit: TableEdit): EditorState | null {
   const place = tableAt(state);
@@ -504,6 +562,8 @@ export function editTable(state: EditorState, edit: TableEdit): EditorState | nu
       return put(mergeCells(table, rect));
     case 'split':
       return put(splitCells(table, rect));
+    case 'evenColumns':
+      return { ...state, doc: replaceBlock(state.doc, index, evenColumns(table, rect)) };
     case 'headerRow': {
       const header = !table.rows[0].header;
       return { ...state, doc: replaceBlock(state.doc, index, { ...table, rows: table.rows.map((row, r) => (r === 0 ? { ...row, header } : row)) }) };

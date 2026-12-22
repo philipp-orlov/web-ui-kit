@@ -203,7 +203,17 @@ label {
   flex: 1;
 }
 
+.menu-place {
+  position: fixed;
+  width: 0;
+  height: 0;
+}
+
 // in a menu's overlay, but still this component's template
+.mat-mdc-menu-item.compact {
+  min-height: 32px;
+}
+
 .ui-word-table-sizes {
   padding: 4px 12px;
   color: var(--mat-sys-on-surface);

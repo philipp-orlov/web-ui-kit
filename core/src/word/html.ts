@@ -36,7 +36,7 @@ function blocksHtml(doc: WordDocument, lists: Record<string, ListLevel[]>, block
     if (block.type === 'table') {
       close(0);
       const rows = block.rows.map(row => `<tr>${row.cells.map(cell => cellHtml(doc, lists, block, cell)).join('')}</tr>`);
-      html += `<table style="border-collapse: collapse"${block.border ? ` data-border="${escapeHtml(block.border)}"` : ''}>${rows.join('')}</table>`;
+      html += `<table style="border-collapse: collapse"${block.border ? ` data-border="${escapeHtml(block.border)}"` : ''}><colgroup>${block.columns.map(w => `<col style="width: ${w}pt">`).join('')}</colgroup>${rows.join('')}</table>`;
     } else if (list && lists[list.id]) {
       close(list.level + 1);
       if (open.length > 0 && open[open.length - 1].id !== list.id) close(open.length - 1);
@@ -187,7 +187,9 @@ export function fromHtml(html: string, width: number): Fragment {
     rows.forEach((row, r) => row.cells.forEach(cell => { for (let i = 0; i < cell.rowSpan!; i++) taken[r + i] = (taken[r + i] ?? 0) + cell.colSpan!; }));
     const count = Math.min(Math.max(...taken, 0), 63); // Word's limit
     if (count === 0) return;
-    const table: Table = { type: 'table', columns: Array.from({ length: count }, () => width / count), rows, border: element.dataset['border'] ? hexColor(element.dataset['border']) : '#808080' };
+    const given = [...element.querySelectorAll(':scope > colgroup > col')].map(col => /^([\d.]+)pt$/.exec((col as HTMLElement).style.width)?.[1]);
+    const columns = Array.from({ length: count }, (_, i) => (given.length === count && +(given[i] ?? 0)) || width / count);
+    const table: Table = { type: 'table', columns, rows, border: element.dataset['border'] ? hexColor(element.dataset['border']) : '#808080' };
     out.push(fromGrid(table, tableGrid(table).matrix));
   };
 

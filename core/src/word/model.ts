@@ -78,6 +78,8 @@ export interface TableRow {
   cells: TableCell[];
   /** A heading row, repeated on every page the table runs over. */
   header?: boolean;
+  /** The least height; the text makes the row higher when it needs more. */
+  height?: number;
 }
 
 export interface Table {

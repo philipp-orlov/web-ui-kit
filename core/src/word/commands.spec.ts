@@ -1,4 +1,4 @@
-import { EditorState, autoList, applyFormat, applyTextStyle, countText, deleteBackward, deleteForward, deleteRange, editTable, indent, insertFragment, insertPageBreak, insertTable, insertText, moveSelection, moveToCell, selectAll, selectedFragment, selectionInfo, setLink, setStyle, splitParagraph, startState, toggleList, toggleText, restartNumbering } from './commands';
+import { EditorState, autoList, applyFormat, applyTextStyle, countText, deleteBackward, deleteForward, deleteRange, editTable, indent, insertFragment, insertPageBreak, insertTable, insertText, moveSelection, moveToCell, selectAll, selectedFragment, selectionInfo, setLink, setStyle, splitParagraph, startState, toggleList, toggleText, restartNumbering, moveTable, selectCells } from './commands';
 import { findAll, replaceMatches } from './find';
 import { plainText } from './inline';
 import { listMarkers } from './lists';
@@ -189,6 +189,42 @@ describe('word commands: tables and pages', () => {
     const s = editTable(insertTable(startState(createDocument()), 1, 2)!, 'columnRight')!;
     expect(grid(s).columns.reduce((a, b) => a + b)).toBeCloseTo(468);
     expect(grid(s).columns).toHaveLength(3);
+  });
+
+  /** A 3 by 3 table of the letters a to i, after a paragraph, with the cells of a rectangle selected. */
+  const picked = (top: number, left: number, bottom: number, right: number): EditorState => {
+    const table = createTable(3, 3, 300);
+    table.rows.forEach((row, r) => row.cells.forEach((cell, c) => (cell.blocks = [paragraph('abcdefghi'[r * 3 + c])])));
+    return selectCells(state([paragraph('top'), table, paragraph('end')], [[0], 0]), 1, { top, left, bottom, right });
+  };
+  const bold = (s: EditorState): string =>
+    [...leaves(s.doc)].filter(l => l.paragraph.content.some(r => 'text' in r && r.style?.bold)).map(l => plainText(l.paragraph.content)).join('');
+
+  it('changes only the selected cells, not those that lie between them in the text', () => {
+    expect(bold(toggleText(picked(0, 1, 2, 1), 'bold'))).toBe('beh');
+    expect(bold(toggleText(picked(1, 1, 2, 2), 'bold'))).toBe('efhi');
+    expect(lines(deleteRange(picked(0, 1, 1, 1)))).toEqual(['top', 'a', '', 'c', 'd', '', 'f', 'g', 'h', 'i', 'end']);
+  });
+
+  it('takes whole rows, columns and tables away with Backspace, and only the text of other cells', () => {
+    expect(lines(deleteBackward(picked(1, 0, 1, 2))!)).toEqual(['top', 'a', 'b', 'c', 'g', 'h', 'i', 'end']);
+    expect(lines(deleteBackward(picked(0, 0, 2, 0))!)).toEqual(['top', 'b', 'c', 'e', 'f', 'h', 'i', 'end']);
+    expect(lines(deleteBackward(picked(0, 0, 2, 2))!)).toEqual(['top', 'end']);
+    expect(lines(deleteBackward(picked(0, 0, 0, 1))!).slice(0, 5)).toEqual(['top', '', '', 'c', 'd']);
+  });
+
+  it('moves a table before and after the text around it', () => {
+    const types = (s: EditorState | null): string[] | undefined => s?.doc.blocks.map(b => b.type);
+    const s = picked(0, 0, 0, 0);
+    expect(types(moveTable(s, 1, 0))).toEqual(['table', 'paragraph', 'paragraph']);
+    expect(types(moveTable(s, 1, 3))).toEqual(['paragraph', 'paragraph', 'table', 'paragraph']);
+    expect(moveTable(s, 1, 2)).toBeNull();
+  });
+
+  it('gives the selected columns the same width', () => {
+    const s = picked(0, 0, 0, 1);
+    (s.doc.blocks[1] as Table).columns = [40, 160, 100];
+    expect(grid(editTable(s, 'evenColumns')!).columns).toEqual([100, 100, 100]);
   });
 
   it('deletes rows, and the table with its last one', () => {

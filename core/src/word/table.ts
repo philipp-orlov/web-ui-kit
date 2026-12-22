@@ -91,7 +91,7 @@ export function rectAround(matrix: TableCell[][], cells: TableCell[]): CellRect 
 
 export function insertRow(table: Table, at: number): Table {
   const { matrix } = tableGrid(table);
-  const rows: Omit<TableRow, 'cells'>[] = [...table.rows.slice(0, at), {}, ...table.rows.slice(at)].map(({ header }: Omit<TableRow, 'cells'>) => (header ? { header } : {}));
+  const rows = [...table.rows.slice(0, at), {}, ...table.rows.slice(at)];
   const line = table.columns.map((_, c) => (at > 0 && matrix[at]?.[c] === matrix[at - 1][c] ? matrix[at - 1][c] : emptyCell()));
   return fromGrid(table, [...matrix.slice(0, at), line, ...matrix.slice(at)], table.columns, rows);
 }
@@ -140,6 +140,14 @@ export function splitCells(table: Table, rect: CellRect): Table {
     }),
   );
   return fromGrid(table, matrix);
+}
+
+/** The columns of `rect` share their width evenly; all columns do when it holds only one. */
+export function evenColumns(table: Table, { left, right }: CellRect): Table {
+  const inside = (c: number): boolean => left === right || (c >= left && c <= right);
+  const chosen = table.columns.filter((_, c) => inside(c));
+  const width = chosen.reduce((a, b) => a + b, 0) / chosen.length;
+  return { ...table, columns: table.columns.map((w, c) => (inside(c) ? width : w)) };
 }
 
 /** Only the cells of `rect`, as a table of its own. */

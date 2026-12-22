@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { userEvent } from 'vitest/browser';
 
 import { query, settle } from '../../testing/helpers';
-import { WordDocument, WordEditorComponent, WordFile, createDocument, paragraph, readDocx, writeDocx } from './index';
+import { WordDocument, WordEditorComponent, WordFile, createDocument, createTable, paragraph, readDocx, writeDocx } from './index';
 
 @Component({
   imports: [WordEditorComponent],
@@ -91,6 +91,28 @@ describe('WordEditorComponent', () => {
     expect(query<HTMLInputElement>(el, '.name').value).toBe('a.docx');
     await expect(editor.open(new Uint8Array([1, 2, 3]))).rejects.toThrow('not a .docx file');
     expect(lines()).toEqual(['from a file']);
+  });
+
+  it('selects a row from beside the table, and offers the table menu on a right click', async () => {
+    const table = createTable(2, 2, 300);
+    table.rows.forEach((row, r) => row.cells.forEach((cell, c) => (cell.blocks = [paragraph('abcd'[r * 2 + c])])));
+    fixture.componentInstance.document.set(createDocument([table]));
+    await settle();
+    const row = el.querySelectorAll('.ui-word-content tr')[1].getBoundingClientRect();
+    const frame = query<HTMLElement>(el, '.ui-word-frame');
+    const at = { clientX: row.left - 20, clientY: row.top + 9, bubbles: true, cancelable: true, pointerId: 1 };
+    // there is no real pointer 1 to capture
+    vi.spyOn(Element.prototype, 'setPointerCapture').mockImplementation(() => undefined);
+    frame.dispatchEvent(new PointerEvent('pointermove', at));
+    frame.dispatchEvent(new PointerEvent('pointerdown', { ...at, buttons: 1 }));
+    frame.dispatchEvent(new PointerEvent('pointerup', at));
+    expect([...el.querySelectorAll('td.picked')].map(td => td.textContent)).toEqual(['c', 'd']);
+    const cell = el.querySelectorAll('.ui-word-content td')[2];
+    cell.dispatchEvent(new MouseEvent('contextmenu', { clientX: row.left + 20, clientY: row.top + 9, bubbles: true, cancelable: true }));
+    const item = await vi.waitFor(() => [...document.querySelectorAll<HTMLElement>('[mat-menu-item]')].find(i => i.textContent?.includes('Delete rows')) ?? Promise.reject(new Error('no menu')));
+    item.click();
+    await settle();
+    expect(lines()).toEqual(['a', 'b', '']);
   });
 
   it('finds and replaces', async () => {
