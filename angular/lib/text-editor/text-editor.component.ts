@@ -67,7 +67,7 @@ export interface WordFile {
 }
 
 /** `pages`: a toolbar and the Format and Document panels beside the page, as in Apple Pages. `word`: a ribbon with tabs, as in Microsoft Word. */
-export type WordControls = 'pages' | 'word';
+export type TextEditorControls = 'pages' | 'word';
 
 /** A button of the ribbon, the toolbar or a panel. */
 interface Tool {
@@ -95,20 +95,20 @@ const keys = (rest: string): string => (MAC ? `⌘${rest.replace('Shift+', '⇧'
  * The element fills its box: give it a height. The document is plain data (`WordDocument`) and binds both ways.
  */
 @Component({
-  selector: 'ui-word-editor',
+  selector: 'ui-text-editor',
   imports: [ColorsComponent, ComboComponent, MatButtonModule, MatIconModule, MatMenuModule, MatTooltipModule, NgTemplateOutlet, NumberComponent, SelectComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  templateUrl: './word-editor.component.html',
-  styleUrl: './word-editor.component.scss',
+  templateUrl: './text-editor.component.html',
+  styleUrl: './text-editor.component.scss',
   host: { '(keydown)': 'shortcut($event)' },
 })
-export class WordEditorComponent {
+export class TextEditorComponent {
   /** The document; it is never changed in place, every edit sets a new one. */
   readonly document = model<WordDocument>(createDocument());
   /** The name that the file is saved under. */
   readonly fileName = model('Document.docx');
   /** The set of controls around the pages. */
-  readonly controls = input<WordControls>('pages');
+  readonly controls = input<TextEditorControls>('pages');
   /** Shows the pages without the means to change them. */
   readonly readonly = input(false);
   /** What Save does with the finished file. The default downloads it; an application may send it to a server. A rejection is shown to the person. */

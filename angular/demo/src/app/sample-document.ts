@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Philipp Orlov
 
-import { Block, Inline, LIST_PRESETS, TextStyle, WordDocument, createDocument, createTable, paragraph, text } from '@web-ui-kit/angular/word-editor';
+import { Block, Inline, LIST_PRESETS, TextStyle, WordDocument, createDocument, createTable, paragraph, text } from '@web-ui-kit/angular/text-editor';
 
 const h1 = (value: string): Block => paragraph(value, 'Heading1');
 const p = (...content: (string | Inline)[]): Block => paragraph(content.map(c => (typeof c === 'string' ? text(c) : c)));

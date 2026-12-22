@@ -4,7 +4,7 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from '@an
 
 /** A length of the inspector: shown in inches or points, given and taken in points. Empty when the selection has several. */
 @Component({
-  selector: 'ui-word-number',
+  selector: 'ui-text-editor-number',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <label>

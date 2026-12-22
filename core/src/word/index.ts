@@ -2,7 +2,7 @@
 
 // A word processor without a framework: the document as immutable data (model), every edit as a function (commands, table,
 // lists, find), Word files (docx-read, docx-write), and the pages on the screen (editor). The Angular component
-// `ui-word-editor` in @web-ui-kit/angular/word-editor puts a toolbar around it.
+// `ui-text-editor` in @web-ui-kit/angular/text-editor puts a toolbar around it.
 export * from './model';
 export * from './position';
 export * from './lists';

@@ -6,15 +6,15 @@ import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { ThemeToggleComponent } from '@web-ui-kit/angular/theme';
-import { WordControls, WordEditorComponent } from '@web-ui-kit/angular/word-editor';
+import { TextEditorControls, TextEditorComponent } from '@web-ui-kit/angular/text-editor';
 
 import { FEATURES } from './features';
 import { sampleDocument } from './sample-document';
 
-/** The word editor, with a help dialog of what it can do. */
+/** The text editor, with a help dialog of what it can do. */
 @Component({
   selector: 'app-root',
-  imports: [MatButtonModule, MatButtonToggleModule, MatDialogModule, MatSlideToggleModule, ThemeToggleComponent, WordEditorComponent],
+  imports: [MatButtonModule, MatButtonToggleModule, MatDialogModule, MatSlideToggleModule, ThemeToggleComponent, TextEditorComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './app.html',
   styleUrl: './app.scss',
@@ -23,10 +23,10 @@ export class App {
   protected readonly features = FEATURES;
   protected readonly document = signal(sampleDocument());
   protected readonly fileName = signal('Sample.docx');
-  protected readonly controls = signal<WordControls>('pages');
+  protected readonly controls = signal<TextEditorControls>('pages');
   protected readonly readonly = signal(false);
   protected readonly message = signal('');
-  private readonly editor = viewChild.required(WordEditorComponent);
+  private readonly editor = viewChild.required(TextEditorComponent);
   private readonly helpDialog = viewChild.required<TemplateRef<unknown>>('helpDialog');
   private readonly dialog = inject(MatDialog);
 

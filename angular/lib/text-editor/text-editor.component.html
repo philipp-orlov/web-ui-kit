@@ -193,7 +193,7 @@
                 </select>
                 <div class="pair end">
                   <div class="segment icons"><ng-container [ngTemplateOutlet]="tools" [ngTemplateOutletContext]="{ $implicit: textTools.slice(0, 4) }" /></div>
-                  <ui-word-number label="Size" [min]="1" [max]="400" [value]="info().text.size" (valueChange)="sizeText($event)" />
+                  <ui-text-editor-number label="Size" [min]="1" [max]="400" [value]="info().text.size" (valueChange)="sizeText($event)" />
                 </div>
                 <div class="segment icons"><ng-container [ngTemplateOutlet]="tools" [ngTemplateOutletContext]="{ $implicit: textTools.slice(4) }" /></div>
                 <ng-container [ngTemplateOutlet]="well" [ngTemplateOutletContext]="{ label: 'Text color', color: info().text.color ?? '#000000', menu: colorMenu }" />
@@ -217,8 +217,8 @@
                   </select>
                 </label>
                 <div class="pair">
-                  <ui-word-number label="Before paragraph" [value]="info().format.spaceBefore ?? 0" (valueChange)="format({ spaceBefore: $event })" />
-                  <ui-word-number label="After paragraph" [value]="info().format.spaceAfter ?? 0" (valueChange)="format({ spaceAfter: $event })" />
+                  <ui-text-editor-number label="Before paragraph" [value]="info().format.spaceBefore ?? 0" (valueChange)="format({ spaceBefore: $event })" />
+                  <ui-text-editor-number label="After paragraph" [value]="info().format.spaceAfter ?? 0" (valueChange)="format({ spaceAfter: $event })" />
                 </div>
               </section>
               <section>
@@ -242,9 +242,9 @@
               <section>
                 <h3>Indents</h3>
                 <div class="pair">
-                  <ui-word-number label="First" unit="in" [min]="-720" [value]="info().format.indentFirst ?? 0" (valueChange)="format({ indentFirst: $event })" />
-                  <ui-word-number label="Left" unit="in" [value]="info().format.indentLeft ?? 0" (valueChange)="format({ indentLeft: $event })" />
-                  <ui-word-number label="Right" unit="in" [value]="info().format.indentRight ?? 0" (valueChange)="format({ indentRight: $event })" />
+                  <ui-text-editor-number label="First" unit="in" [min]="-720" [value]="info().format.indentFirst ?? 0" (valueChange)="format({ indentFirst: $event })" />
+                  <ui-text-editor-number label="Left" unit="in" [value]="info().format.indentLeft ?? 0" (valueChange)="format({ indentLeft: $event })" />
+                  <ui-text-editor-number label="Right" unit="in" [value]="info().format.indentRight ?? 0" (valueChange)="format({ indentRight: $event })" />
                 </div>
               </section>
               <section>
@@ -268,8 +268,8 @@
             <section>
               <h3>Row &amp; column size</h3>
               <div class="pair">
-                <ui-word-number label="Height" unit="in" placeholder="Fit" [value]="rowHeight()" (valueChange)="sizeCells({ height: $event })" />
-                <ui-word-number label="Width" unit="in" [min]="18" [value]="info().table?.table?.columns?.[info().table!.rect.left]" (valueChange)="sizeCells({ width: $event })" />
+                <ui-text-editor-number label="Height" unit="in" placeholder="Fit" [value]="rowHeight()" (valueChange)="sizeCells({ height: $event })" />
+                <ui-text-editor-number label="Width" unit="in" [min]="18" [value]="info().table?.table?.columns?.[info().table!.rect.left]" (valueChange)="sizeCells({ width: $event })" />
               </div>
               <button type="button" class="push" (click)="editTable('evenColumns')">Distribute columns evenly</button>
             </section>
@@ -288,8 +288,8 @@
             <section>
               <h3>Size</h3>
               <div class="pair">
-                <ui-word-number label="Width" unit="in" [min]="7.2" [value]="info().image?.width" (valueChange)="sizePicture({ width: $event })" />
-                <ui-word-number label="Height" unit="in" [min]="7.2" [value]="info().image?.height" (valueChange)="sizePicture({ height: $event })" />
+                <ui-text-editor-number label="Width" unit="in" [min]="7.2" [value]="info().image?.width" (valueChange)="sizePicture({ width: $event })" />
+                <ui-text-editor-number label="Height" unit="in" [min]="7.2" [value]="info().image?.height" (valueChange)="sizePicture({ height: $event })" />
               </div>
             </section>
             <section>
@@ -323,7 +323,7 @@
             <h3>Document margins</h3>
             <div class="pair even">
               @for (side of marginSides; track side) {
-                <ui-word-number [label]="side" unit="in" [max]="widestMargin(side)" [value]="margin(side)" (valueChange)="setMargin(side, $event)" />
+                <ui-text-editor-number [label]="side" unit="in" [max]="widestMargin(side)" [value]="margin(side)" (valueChange)="setMargin(side, $event)" />
               }
             </div>
           </section>
@@ -377,11 +377,11 @@
   <button mat-menu-item [disabled]="!!info().table" (click)="pageBreak()"><mat-icon>insert_page_break</mat-icon>Page break</button>
   <button mat-menu-item (click)="rule()"><mat-icon>horizontal_rule</mat-icon>Line</button>
 </mat-menu>
-<mat-menu #colorMenu><ui-word-colors [colors]="textColors" [value]="info().text.color" (pick)="setTextStyle({ color: $event })" /></mat-menu>
-<mat-menu #highlightMenu><ui-word-colors none="No highlight" [colors]="highlightColors" [value]="info().text.highlight" (pick)="setTextStyle({ highlight: $event })" /></mat-menu>
-<mat-menu #shadingMenu><ui-word-colors none="No shading" [colors]="fillColors" [value]="info().format.shading" (pick)="setFormat({ shading: $event })" /></mat-menu>
-<mat-menu #cellMenu><ui-word-colors none="No shading" [colors]="fillColors" [value]="info().table?.shading" (pick)="shade($event)" /></mat-menu>
-<mat-menu #borderMenu><ui-word-colors none="No borders" [colors]="textColors" [value]="info().table?.table?.border" (pick)="border($event)" /></mat-menu>
+<mat-menu #colorMenu><ui-text-editor-colors [colors]="textColors" [value]="info().text.color" (pick)="setTextStyle({ color: $event })" /></mat-menu>
+<mat-menu #highlightMenu><ui-text-editor-colors none="No highlight" [colors]="highlightColors" [value]="info().text.highlight" (pick)="setTextStyle({ highlight: $event })" /></mat-menu>
+<mat-menu #shadingMenu><ui-text-editor-colors none="No shading" [colors]="fillColors" [value]="info().format.shading" (pick)="setFormat({ shading: $event })" /></mat-menu>
+<mat-menu #cellMenu><ui-text-editor-colors none="No shading" [colors]="fillColors" [value]="info().table?.shading" (pick)="shade($event)" /></mat-menu>
+<mat-menu #borderMenu><ui-text-editor-colors none="No borders" [colors]="textColors" [value]="info().table?.table?.border" (pick)="border($event)" /></mat-menu>
 
 <mat-menu #spacingMenu>
   @for (h of lineHeights; track h) {

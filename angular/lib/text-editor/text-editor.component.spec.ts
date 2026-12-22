@@ -3,23 +3,23 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { userEvent } from 'vitest/browser';
 
 import { query, settle } from '../../testing/helpers';
-import { WordControls, WordDocument, WordEditorComponent, WordFile, createDocument, createTable, paragraph, readDocx, writeDocx } from './index';
+import { TextEditorControls, WordDocument, TextEditorComponent, WordFile, createDocument, createTable, paragraph, readDocx, writeDocx } from './index';
 
 @Component({
-  imports: [WordEditorComponent],
-  template: `<div style="height: 700px"><ui-word-editor [controls]="controls()" [(document)]="document" [readonly]="readonly()" [save]="save" (opened)="warnings = $event.warnings" /></div>`,
+  imports: [TextEditorComponent],
+  template: `<div style="height: 700px"><ui-text-editor [controls]="controls()" [(document)]="document" [readonly]="readonly()" [save]="save" (opened)="warnings = $event.warnings" /></div>`,
 })
 class HostComponent {
   readonly document = signal<WordDocument>(createDocument([paragraph('one two')]));
-  readonly controls = signal<WordControls>('pages');
+  readonly controls = signal<TextEditorControls>('pages');
   readonly readonly = signal(false);
-  readonly editor = viewChild.required(WordEditorComponent);
+  readonly editor = viewChild.required(TextEditorComponent);
   saved: WordFile[] = [];
   warnings: string[] | null = null;
   save = (file: WordFile): void => void this.saved.push(file);
 }
 
-describe.each<WordControls>(['pages', 'word'])('WordEditorComponent with the controls of %s', controls => {
+describe.each<TextEditorControls>(['pages', 'word'])('TextEditorComponent with the controls of %s', controls => {
   const MOD = /mac/i.test(navigator.platform) ? 'Meta' : 'Control';
   let fixture: ComponentFixture<HostComponent>;
   let el: HTMLElement;

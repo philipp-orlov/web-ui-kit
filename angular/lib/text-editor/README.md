@@ -1,14 +1,14 @@
-# word-editor
+# text-editor
 
 A small word processor in the manner of Apple Pages or Microsoft Word. It reads and writes `.docx` files in the browser, with no server and
 no third-party library.
 
 ```html
-<ui-word-editor style="height: 100vh" [(document)]="document" [(fileName)]="name" (opened)="onOpened($event)" />
+<ui-text-editor style="height: 100vh" [(document)]="document" [(fileName)]="name" (opened)="onOpened($event)" />
 ```
 
 ```ts
-import { WordEditorComponent, createDocument, paragraph, text } from '@web-ui-kit/angular/word-editor';
+import { TextEditorComponent, createDocument, paragraph, text } from '@web-ui-kit/angular/text-editor';
 
 document = signal(createDocument([
   paragraph('Report', 'Title'),
@@ -32,7 +32,7 @@ The element fills its box: give it a height. The icons need the Material Icons f
 ## Controls
 
 ```html
-<ui-word-editor controls="word" />
+<ui-text-editor controls="word" />
 ```
 
 | `controls` | What stands around the pages |

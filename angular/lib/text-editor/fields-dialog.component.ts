@@ -24,7 +24,7 @@ export interface FieldsData {
 
 /** Asks for a few values: the editor's link, picture, margins, and header and footer dialogs. Closes with them by key. */
 @Component({
-  selector: 'ui-word-fields-dialog',
+  selector: 'ui-text-editor-fields-dialog',
   imports: [MatButtonModule, MatDialogModule, SelectComponent, TextComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
