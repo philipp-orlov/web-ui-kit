@@ -8,6 +8,7 @@ point: every UI layer renders the same logic.
 | --- | --- |
 | `@web-ui-kit/core/grid` | Grid model (`GridColumn`, sort/group/filter descriptors, `GridState`) and `filterItems`, `sortItems`, `buildView`, `effectiveSort`, `defaultCompare`, `moveItem`. |
 | `@web-ui-kit/core/charts` | `drawSparkline` (canvas) with `computePoints`, `indexFromX`, `withAlpha`; `drawChart` (bars, lines, areas, pies as drawing primitives), `niceScale`, `PALETTE`. |
+| `@web-ui-kit/core/plot` | Interactive plots on a canvas: `drawPlot` (lines, axes, references) with `snapX`, `drawMatrix`, `drawRidges`; `axisTicks`, `smoothValues`, `rampColor`, and the colors `LIGHT_PLOT` / `DARK_PLOT`. |
 | `@web-ui-kit/core/export` | Drawing primitives (`PageDoc`, `Prim`); `buildPdf` (TrueType subsetting, PNG/JPEG); `pageToSvg`; `toCsv` (with `safe` against formula injection); the XLSX writer (`XlsxStyles`, `XlsxSheet`, `buildWorkbook`, `tableToXlsx`); `buildZip` / `readZip`; `TrueTypeFont`; image decoding. |
 | `@web-ui-kit/core/format` | `formatNumber` (`#,##0.00` patterns), `formatDate`, `formatValue`, `toDate`; `formatBinarySize`, `formatBytes`; `jsonHtml` (JSON syntax colouring). |
 | `@web-ui-kit/core/theme` | `storedTheme`, `saveTheme`, `applyTheme`, `THEME_OPTIONS`. |

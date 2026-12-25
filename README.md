@@ -106,10 +106,10 @@ report charts, and formats numbers, dates and sizes.
 | --- | --- | --- |
 | `@web-ui-kit/core` | [core/](core/) | All the logic, in plain TypeScript with no framework. |
 | `@web-ui-kit/angular` | [angular/](angular/) | The components, for Angular 22 and Material 3: standalone, signal-based, zoneless-safe. |
-| (later) `@web-ui-kit/react` | [react/](react/) | Not written yet: see [react/README.md](react/README.md) for how it would sit on the same core. |
+| `@web-ui-kit/react` | [react/](react/) | Charts, controls, a data grid, split panes and the theme, for React 19. See [react/README.md](react/README.md). |
 
 The rule that keeps the layers apart: **a file in `core/` imports no framework**. Logic that another framework would need too goes
-into core, and the Angular component calls it. The components hold only what is Angular's: inputs, signals, templates, DOM
+into core, and the Angular and React components call it. The Angular components hold only what is Angular's: inputs, signals, templates, DOM
 events and Material.
 
 ## Using it from an app
@@ -148,6 +148,7 @@ html { @include ui.theme(mat.$azure-palette); }
 
 ```sh
 cd core && npm install && npm test && npm run build      # Node + jsdom specs, then dist/
+cd ../react && npm install && npm test && npm run build     # jsdom specs, then dist/
 cd ../angular && npm install && npm run check            # core again, the Angular specs in headless Chromium, ng-packagr
 ```
 
@@ -159,6 +160,7 @@ resize specs need layout. `npx playwright install chromium` once, if it is not t
 - `libsql/tools/sql/ui`: the sql tool's web UI (grid, split panes, forms, theme, hex dump, dialogs; the report engine's
   exporters and chart drawing).
 - `gscope/frontend`: the dashboard's sparkline charts and size pipe.
+- `vistrel/ui`: the web page of a training (`@web-ui-kit/react`: charts, data grid, split panes, controls).
 - `dewarp-viewer-demo`: the demo page of `ui-dewarp-viewer` (`@web-ui-kit/angular/dewarp-viewer` over `@web-ui-kit/core/dewarp`).
 
 ## License

@@ -1,20 +1,36 @@
-# @web-ui-kit/react (not written yet)
+# @web-ui-kit/react
 
-A React layer would be a sibling of [../angular](../angular) over the same [@web-ui-kit/core](../core), with no
-logic of its own beyond React's:
+React 19 components over [@web-ui-kit/core](../core). They hold only what is React's; the logic is in core. They need no
+Material package: `styles.css` has the Material 3 colors as `--mat-sys-*` variables, light and dark, and the classes
+`wk-*` of the components.
 
-| Angular (today) | React (sketch) | Core it calls |
+| Entry point | Contents | Core it calls |
 | --- | --- | --- |
-| `ui-data-grid` | `<DataGrid>` with `useMemo` over `filterItems` / `sortItems` / `buildView`, virtualised rows | `@web-ui-kit/core/grid` |
-| `ui-sparkline-chart` | `<Sparkline>`: a `<canvas>` ref, a `ResizeObserver`, `drawSparkline` in an effect | `@web-ui-kit/core/charts` |
-| `ThemeService` | `useTheme()`: `useState(storedTheme(key))`, `saveTheme` on change | `@web-ui-kit/core/theme` |
-| `ui-split` | `<Split>`: pointer handlers, `sashTarget` / `fitPanes` | `@web-ui-kit/core/split` |
-| `ui-hex-dump` | `<HexDump>` with a virtual list | `@web-ui-kit/core/hex` |
-| `ui-dewarp-viewer` | `<DewarpViewer>`: canvas ref, `createDewarpRenderer`, `clampView` for pointer input | `@web-ui-kit/core/dewarp` |
-| `ui-text-editor` | `<TextEditor>`: a `div` ref, `new WordEditor(...)` in an effect, a ribbon over the commands | `@web-ui-kit/core/word` |
-| `ui-spreadsheet` | `<Spreadsheet>`: a `div` ref, `new GridView(...)` in an effect, a toolbar over the commands | `@web-ui-kit/core/sheet` |
-| `ui-presentation` | `<Presentation>`: two `div` refs, `new DeckEditor(...)`, `new Stage(...)` and `new SlideList(...)` in an effect, a toolbar over the commands | `@web-ui-kit/core/slides` |
-| exporters | the same calls | `@web-ui-kit/core/export`, `@web-ui-kit/core/dom` |
+| `@web-ui-kit/react/charts` | `LineChart` (crosshair, zoom by dragging, smoothing, log scale, table), `TrendLine`, `MatrixChart`, `RidgeChart`, `BarList`, `ColumnChart`, `PartsBar`, `ChartTooltip`; the hooks `useSize`, `useCanvas` | `plot` |
+| `@web-ui-kit/react/controls` | `Button`, `IconButton`, `Icon`, `Card`, `Chip`, `ProgressBar`, `EmptyState`, `Select`, `TextField`, `Switch`, `Slider`, `Segmented`, `Tabs`, `Dialog` | |
+| `@web-ui-kit/react/data-grid` | `DataGrid`: sorting, a filter, only the rows in view | `grid` |
+| `@web-ui-kit/react/split` | `Split`: two panes with a sash for mouse, touch and keyboard | `split` |
+| `@web-ui-kit/react/theme` | `useTheme`, `useDark`, `usePlotColors`, `ThemeToggle` | `theme`, `plot` |
+| `@web-ui-kit/react/styles.css` | the colors and the classes; import it once | |
 
-The specs that pin the behaviour (`core/src/**/*.spec.ts`) already run without any framework, so a React layer
-inherits them. Before writing a component here, move any logic still inside the matching Angular component into core.
+```tsx
+import '@web-ui-kit/react/styles.css';
+import { LineChart } from '@web-ui-kit/react/charts';
+
+<LineChart label="Loss" xLabel="epoch" series={[{ key: 'loss', label: 'training', color: '#2a78d6', x: [1, 2, 3], y: [2.1, 1.4, 1.1] }]} />;
+```
+
+The icons are ligatures of the Material Icons font: the app brings it (npm package `material-icons`).
+
+## Not written yet
+
+These Angular components have no React sibling: grouping, paging and column drag of `ui-data-grid`, `ui-sparkline-chart`,
+`ui-hex-dump`, `ui-dewarp-viewer`, `ui-upload`, `ui-text-editor`, `ui-spreadsheet`, `ui-presentation`, `ui-date`,
+`ui-json-editor`. Before you write one, move the logic that is still in the Angular component into core.
+
+## Build and test
+
+```sh
+cd ../core && npm install && npm run build
+cd ../react && npm install && npm test && npm run build
+```

@@ -22,6 +22,10 @@
       "types": "./dist/charts/index.d.ts",
       "default": "./dist/charts/index.js"
     },
+    "./plot": {
+      "types": "./dist/plot/index.d.ts",
+      "default": "./dist/plot/index.js"
+    },
     "./export": {
       "types": "./dist/export/index.d.ts",
       "default": "./dist/export/index.js"
