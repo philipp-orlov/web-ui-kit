@@ -240,7 +240,7 @@
 
 .wk-field > span:first-child,
 .wk-slider label,
-.wk-segmented legend {
+.wk-segmented > span {
   color: var(--mat-sys-on-surface-variant);
   font: var(--mat-sys-label-medium);
   white-space: nowrap;
@@ -400,14 +400,7 @@
 .wk-segmented {
   display: inline-flex;
   align-items: center;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-.wk-segmented legend {
-  float: left;
-  padding: 0 8px 0 0;
+  gap: 8px;
 }
 
 .wk-segmented .options {

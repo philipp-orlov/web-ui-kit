@@ -103,8 +103,9 @@ export function Slider({ label, value, min, max, step, onChange, text = String }
 export function Segmented<T extends string>({ label, value, options, onChange }: SelectProps<T>) {
   const name = useId();
   return (
-    <fieldset className="wk-segmented">
-      <legend>{label}</legend>
+    // not a fieldset: Safari puts its legend on a line of its own
+    <div className="wk-segmented" role="radiogroup" aria-labelledby={`${name}-label`}>
+      <span id={`${name}-label`}>{label}</span>
       <div className="options">
         {options.map(o => (
           <label key={o.value} className={o.value === value ? 'on' : undefined}>
@@ -113,6 +114,6 @@ export function Segmented<T extends string>({ label, value, options, onChange }:
           </label>
         ))}
       </div>
-    </fieldset>
+    </div>
   );
 }

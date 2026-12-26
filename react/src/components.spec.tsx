@@ -219,6 +219,7 @@ describe('controls', () => {
         <TextField label="Filter" value="x" onChange={changed} error="no" />
       </>,
     );
+    expect(screen.getByRole('radiogroup', { name: 'Axis' })).toBeTruthy();
     fireEvent.keyDown(screen.getByRole('tab', { name: 'A' }), { key: 'ArrowRight' });
     fireEvent.click(screen.getByRole('switch'));
     fireEvent.change(screen.getByRole('slider'), { target: { value: '0.7' } });
