@@ -88,7 +88,6 @@
 .wk-chart canvas:focus-visible,
 .wk-grid button:focus-visible,
 .wk-grid tr:focus-visible,
-.wk-segmented label:focus-within,
 .wk-switch input:focus-visible + .track {
   outline: 2px solid var(--mat-sys-primary);
   outline-offset: 1px;
@@ -411,30 +410,50 @@
   padding: 0 8px 0 0;
 }
 
+.wk-segmented .options {
+  display: flex;
+  height: 32px;
+  overflow: hidden;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 16px;
+}
+
 .wk-segmented label {
   display: grid;
   position: relative;
-  height: 30px;
   align-items: center;
-  padding: 0 12px;
-  border: 1px solid var(--mat-sys-outline-variant);
-  margin-left: -1px;
-  font: var(--mat-sys-label-medium);
+  padding: 0 14px;
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-label-large);
   white-space: nowrap;
   cursor: pointer;
 }
 
-.wk-segmented label:first-of-type {
+.wk-segmented label + label {
+  border-left: 1px solid var(--mat-sys-outline-variant);
+}
+
+.wk-segmented label:first-child {
   border-radius: 15px 0 0 15px;
 }
 
-.wk-segmented label:last-of-type {
+.wk-segmented label:last-child {
   border-radius: 0 15px 15px 0;
+}
+
+.wk-segmented label:not(.on):hover {
+  background: rgb(from var(--mat-sys-on-surface) r g b / 0.06);
 }
 
 .wk-segmented label.on {
   background: var(--mat-sys-secondary-container);
   color: var(--mat-sys-on-secondary-container);
+}
+
+/* only for the keyboard: a click leaves no frame */
+.wk-segmented label:has(input:focus-visible) {
+  outline: 2px solid var(--mat-sys-primary);
+  outline-offset: -2px;
 }
 
 .wk-segmented input {

@@ -105,12 +105,14 @@ export function Segmented<T extends string>({ label, value, options, onChange }:
   return (
     <fieldset className="wk-segmented">
       <legend>{label}</legend>
-      {options.map(o => (
-        <label key={o.value} className={o.value === value ? 'on' : undefined}>
-          <input type="radio" name={name} checked={o.value === value} onChange={() => onChange(o.value)} />
-          {o.label}
-        </label>
-      ))}
+      <div className="options">
+        {options.map(o => (
+          <label key={o.value} className={o.value === value ? 'on' : undefined}>
+            <input type="radio" name={name} checked={o.value === value} onChange={() => onChange(o.value)} />
+            {o.label}
+          </label>
+        ))}
+      </div>
     </fieldset>
   );
 }
