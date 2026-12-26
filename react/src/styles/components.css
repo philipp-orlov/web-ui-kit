@@ -780,6 +780,19 @@
   white-space: nowrap;
 }
 
+.wk-bars button.name {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.wk-bars button.name:hover {
+  color: var(--mat-sys-primary);
+}
+
 .wk-bars .track i {
   display: block;
   height: 12px;
@@ -848,4 +861,132 @@
     transition: none;
     animation: none;
   }
+}
+
+/* --- graph */
+
+.wk-graph {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+.wk-graph > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.wk-graph > svg:active {
+  cursor: grabbing;
+}
+
+.wk-graph > svg:focus-visible {
+  outline: 2px solid var(--mat-sys-primary);
+  outline-offset: -2px;
+}
+
+.wk-graph text:not([fill]) {
+  fill: var(--mat-sys-on-surface);
+}
+
+.wk-graph text {
+  font: 11px Roboto, sans-serif;
+  pointer-events: none;
+}
+
+.wk-graph text.title {
+  font: 500 12px Roboto, sans-serif;
+}
+
+.wk-graph .note:not([fill]),
+.wk-graph .line .name,
+.wk-graph .labels text {
+  fill: var(--mat-sys-on-surface-variant);
+}
+
+.wk-graph .note {
+  font: 11px Roboto, sans-serif;
+}
+
+.wk-graph .labels text {
+  font-size: 10px;
+  paint-order: stroke;
+  stroke: var(--mat-sys-surface);
+  stroke-width: 3px;
+}
+
+.wk-graph .node,
+.wk-graph .container,
+.wk-graph .toggle {
+  cursor: pointer;
+}
+
+.wk-graph .body {
+  fill: light-dark(var(--mat-sys-surface-container-lowest), var(--mat-sys-surface-container-high));
+  stroke: var(--mat-sys-outline-variant);
+}
+
+.wk-graph .container > .body {
+  fill: rgb(from var(--mat-sys-on-surface) r g b / 0.035);
+}
+
+.wk-graph .node:hover .body,
+.wk-graph .container:hover > .body {
+  stroke: var(--mat-sys-primary);
+}
+
+.wk-graph .toggle {
+  color: var(--mat-sys-on-surface);
+}
+
+.wk-graph .toggle:not([fill]) {
+  fill: currentColor;
+}
+
+.wk-graph .toggle circle {
+  opacity: 0.12;
+}
+
+.wk-graph .toggle:hover circle {
+  opacity: 0.3;
+}
+
+.wk-graph .edges path,
+.wk-graph .selection > path {
+  fill: none;
+  stroke: var(--mat-sys-outline);
+  stroke-width: 1;
+  pointer-events: none;
+}
+
+.wk-graph .arrow {
+  fill: var(--mat-sys-outline);
+}
+
+.wk-graph .arrow-on {
+  fill: var(--mat-sys-primary);
+}
+
+.wk-graph .selection > * {
+  fill: none;
+  stroke: var(--mat-sys-primary);
+  stroke-width: 2;
+  pointer-events: none;
+}
+
+.wk-graph .buttons {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 17px;
+  background: var(--mat-sys-surface-container-low);
 }

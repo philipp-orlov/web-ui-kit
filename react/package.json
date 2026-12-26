@@ -24,6 +24,10 @@
       "types": "./dist/data-grid/index.d.ts",
       "default": "./dist/data-grid/index.js"
     },
+    "./graph": {
+      "types": "./dist/graph/index.d.ts",
+      "default": "./dist/graph/index.js"
+    },
     "./split": {
       "types": "./dist/split/index.d.ts",
       "default": "./dist/split/index.js"

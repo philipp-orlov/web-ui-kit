@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { build } from 'esbuild';
 
-const entries = ['charts', 'controls', 'data-grid', 'split', 'theme'];
+const entries = ['charts', 'controls', 'data-grid', 'graph', 'split', 'theme'];
 
 rmSync('dist', { recursive: true, force: true });
 await build({

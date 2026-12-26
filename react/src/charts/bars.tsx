@@ -15,15 +15,21 @@ export interface Bar {
   detail?: ReactNode;
 }
 
-/** Horizontal bars with names and values: a ranked list. */
-export function BarList({ label, bars, max, format = shortNumber }: { label: string; bars: readonly Bar[]; max?: number; format?: (value: number) => string }) {
+/** Horizontal bars with names and values: a ranked list. With `onSelect`, the names are buttons. */
+export function BarList({ label, bars, max, format = shortNumber, onSelect }: { label: string; bars: readonly Bar[]; max?: number; format?: (value: number) => string; onSelect?: (key: string) => void }) {
   const colors = usePlotColors();
   const top = max ?? Math.max(1e-12, ...bars.map(b => b.value));
   return (
     <ul className="wk-bars" aria-label={label}>
       {bars.map(b => (
         <li key={b.key} title={typeof b.detail === 'string' ? b.detail : b.label}>
-          <span className="name">{b.label}</span>
+          {onSelect ? (
+            <button type="button" className="name" onClick={() => onSelect(b.key)}>
+              {b.label}
+            </button>
+          ) : (
+            <span className="name">{b.label}</span>
+          )}
           <span className="track">
             <i style={{ width: `${Math.max(0, Math.min(1, b.value / top)) * 100}%`, background: b.color ?? colors.series[0] }} />
           </span>

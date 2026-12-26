@@ -9,6 +9,7 @@ Material package: `styles.css` has the Material 3 colors as `--mat-sys-*` variab
 | `@web-ui-kit/react/charts` | `LineChart` (crosshair, zoom by dragging, smoothing, log scale, table), `TrendLine`, `MatrixChart`, `RidgeChart`, `BarList`, `ColumnChart`, `PartsBar`, `ChartTooltip`; the hooks `useSize`, `useCanvas` | `plot` |
 | `@web-ui-kit/react/controls` | `Button`, `IconButton`, `Icon`, `Card`, `Chip`, `ProgressBar`, `EmptyState`, `Select`, `TextField`, `Switch`, `Slider`, `Segmented`, `Tabs`, `Dialog` | |
 | `@web-ui-kit/react/data-grid` | `DataGrid`: sorting, a filter, only the rows in view | `grid` |
+| `@web-ui-kit/react/graph` | `GraphView`: a directed graph with nodes that open into the graph inside them; move, zoom, selection, arrow keys | `graph`, `plot` |
 | `@web-ui-kit/react/split` | `Split`: two panes with a sash for mouse, touch and keyboard | `split` |
 | `@web-ui-kit/react/theme` | `useTheme`, `useDark`, `usePlotColors`, `ThemeToggle` | `theme`, `plot` |
 | `@web-ui-kit/react/styles.css` | the colors and the classes; import it once | |

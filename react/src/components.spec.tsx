@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { BarList, ColumnChart, LineChart, MatrixChart, PartsBar, RidgeChart, TrendLine } from './charts';
 import { Segmented, Slider, Switch, Tabs, TextField } from './controls';
 import { DataGrid } from './data-grid';
+import { GraphView, GraphViewNode } from './graph';
 import { Split } from './split';
 import { ThemeToggle, usePlotColors } from './theme';
 
@@ -20,7 +21,7 @@ beforeAll(() => {
         name in target ? target[name] : name === 'measureText' ? (t: string) => ({ width: t.length * 6 }) : name === 'fillText' ? (t: string) => texts.push(t) : () => undefined,
       set: (target, name: string, value) => ((target[name] = value), true),
     })) as never;
-  HTMLElement.prototype.setPointerCapture = () => undefined;
+  Element.prototype.setPointerCapture = () => undefined;
   // Node's own localStorage, which needs a file, hides the one of jsdom
   const stored = new Map<string, string>();
   vi.stubGlobal('localStorage', {
@@ -96,10 +97,11 @@ describe('other charts', () => {
     expect(screen.getByRole('status').textContent).toBe('cell 1 1');
   });
   it('RidgeChart, bars, columns, parts and trend draw their data', () => {
+    const select = vi.fn();
     const { container } = render(
       <>
         <RidgeChart label="Weights" items={[{ step: 1, low: -1, high: 1, counts: [1, 2, 1] }]} />
-        <BarList label="Bars" bars={[{ key: 'x', label: 'cats', value: 5 }]} />
+        <BarList label="Bars" bars={[{ key: 'x', label: 'cats', value: 5 }]} onSelect={select} />
         <ColumnChart label="Columns" columns={[{ key: '0', label: '0', value: 2, target: 1 }]} />
         <PartsBar label="Parts" parts={[{ key: 'p', label: 'right', value: 3 }, { key: 'q', label: 'wrong', value: 1 }]} />
         <TrendLine label="Trend" values={[1, NaN, 3]} />
@@ -108,6 +110,8 @@ describe('other charts', () => {
     fireEvent.pointerMove(screen.getByRole('img', { name: 'Weights' }), { clientX: 50, clientY: 100 });
     expect(screen.getByRole('status').textContent).toContain('median');
     expect(container.querySelector('.wk-bars')?.textContent).toBe('cats5');
+    fireEvent.click(screen.getByRole('button', { name: 'cats' }));
+    expect(select).toHaveBeenCalledWith('x');
     expect(container.querySelector('.wk-parts')?.textContent).toContain('75.0 %');
     expect(container.querySelector('.wk-trend polyline')).not.toBeNull();
   });
@@ -133,6 +137,73 @@ describe('DataGrid', () => {
   it('filters', () => {
     const { container } = render(<DataGrid label="Rows" rows={rows} columns={columns} rowKey={r => r.name} filter={{ name: 'row 499' }} />);
     expect(container.querySelectorAll('tbody tr').length).toBe(11);
+  });
+});
+
+describe('GraphView', () => {
+  const nodes: GraphViewNode[] = [
+    { id: 'image', blocks: [{ title: 'image' }] },
+    { id: 'conv', blocks: [{ title: 'Conv', color: '#257de0', lines: [{ name: 'W', value: '16×3×3×3' }] }, { title: 'SiLU', color: '#f47230' }], toggle: 'open' },
+    { id: 'out', blocks: [{ title: 'boxes' }] },
+  ];
+  const edges = [
+    { from: 'image', to: 'conv', label: '1×64×64×3' },
+    { from: 'conv', to: 'out' },
+    { from: 'image', to: 'out', label: '1×64×64×3' },
+  ];
+  it('draws the nodes with their parts, and one label for the edges of a node', () => {
+    const { container } = render(<GraphView label="Model" nodes={nodes} edges={edges} selected="conv" />);
+    expect(screen.getByRole('button', { name: 'Conv' }).textContent).toBe('ConvW16×3×3×3SiLU');
+    expect(container.querySelectorAll('.edges path').length).toBe(3);
+    expect(container.querySelectorAll('.labels text').length).toBe(1);
+    expect(container.querySelectorAll('.selection path').length).toBe(2);
+  });
+  it('selects by a click and by the arrow keys, but not at the end of a drag', () => {
+    const select = vi.fn();
+    render(<GraphView label="Model" nodes={nodes} edges={edges} selected="conv" onSelect={select} />);
+    const graph = screen.getByRole('group', { name: 'Model' });
+    fireEvent.click(screen.getByRole('button', { name: 'boxes' }));
+    fireEvent.keyDown(graph, { key: 'ArrowUp' });
+    fireEvent.keyDown(graph, { key: 'ArrowDown' });
+    fireEvent.click(graph);
+    expect(select.mock.calls.map(c => c[0])).toEqual(['out', 'image', 'out', null]);
+    fireEvent.pointerDown(graph, { clientX: 10, clientY: 10, button: 0 });
+    fireEvent.pointerMove(graph, { clientX: 60, clientY: 10 });
+    fireEvent.pointerUp(graph);
+    fireEvent.click(graph);
+    expect(select).toHaveBeenCalledTimes(4);
+  });
+  it('moves with a drag and zooms with its buttons', () => {
+    const { container } = render(<GraphView label="Model" nodes={nodes} edges={edges} />);
+    const numbers = (): number[] => container.querySelector('svg > g')!.getAttribute('transform')!.match(/-?[\d.]+/g)!.map(Number);
+    const graph = screen.getByRole('group', { name: 'Model' });
+    const [x, , scale] = numbers();
+    fireEvent.pointerDown(graph, { clientX: 10, clientY: 10, button: 0 });
+    fireEvent.pointerMove(graph, { clientX: 60, clientY: 10 });
+    fireEvent.pointerUp(graph);
+    expect(numbers()[0]).toBeCloseTo(x + 50);
+    fireEvent.click(screen.getByRole('button', { name: 'Zoom in' }));
+    expect(numbers()[2]).toBeCloseTo(scale * 1.4);
+  });
+  it('opens a node with its button, and draws a container around its contents', () => {
+    const toggle = vi.fn();
+    const { rerender, container } = render(<GraphView label="Model" nodes={nodes} edges={edges} onToggle={toggle} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Open Conv' }));
+    expect(toggle).toHaveBeenCalledWith('conv');
+    const open: GraphViewNode[] = [nodes[0], { ...nodes[1], toggle: 'close' }, { id: 'op', parent: 'conv', blocks: [{ title: 'Conv2d' }] }, nodes[2]];
+    rerender(<GraphView label="Model" nodes={open} edges={[{ from: 'image', to: 'op' }, { from: 'op', to: 'out' }]} onToggle={toggle} />);
+    expect(container.querySelector('.container')?.getAttribute('data-node')).toBe('conv');
+    expect(screen.getByRole('button', { name: 'Close Conv' })).toBeTruthy();
+    // the node that opened stays at its place on the screen
+    const place = (): number[] => {
+      const [x, y, scale] = container.querySelector('svg > g')!.getAttribute('transform')!.match(/-?[\d.]+/g)!.map(Number);
+      const [nx, ny] = container.querySelector('[data-node=conv]')!.getAttribute('transform')!.match(/-?[\d.]+/g)!.map(Number);
+      return [x + nx * scale, y + ny * scale];
+    };
+    const [, top] = place();
+    fireEvent.click(screen.getByRole('button', { name: 'Close Conv' }));
+    rerender(<GraphView label="Model" nodes={nodes} edges={edges} onToggle={toggle} />);
+    expect(place()[1]).toBeCloseTo(top);
   });
 });
 
