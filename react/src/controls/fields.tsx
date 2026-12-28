@@ -35,19 +35,21 @@ export interface TextFieldProps {
   label: string;
   value: string;
   onChange: (value: string) => void;
+  /** What the browser takes it for: a password is not shown, a number has its keyboard. 'text' when not given. */
+  type?: 'text' | 'password' | 'number' | 'email' | 'url' | 'search' | 'tel';
   placeholder?: string;
   icon?: string;
   /** Why the text is not accepted. */
   error?: string;
 }
 
-export function TextField({ label, value, onChange, placeholder, icon, error }: TextFieldProps) {
+export function TextField({ label, value, onChange, type = 'text', placeholder, icon, error }: TextFieldProps) {
   return (
     <label className={error ? 'wk-field error' : 'wk-field'} title={error}>
       <span>{label}</span>
       <span className="input">
         {icon && <Icon name={icon} />}
-        <input type="text" value={value} placeholder={placeholder} spellCheck={false} aria-invalid={!!error} onChange={e => onChange(e.target.value)} />
+        <input type={type} value={value} placeholder={placeholder} spellCheck={false} aria-invalid={!!error} onChange={e => onChange(e.target.value)} />
         {value && (
           <button type="button" aria-label={`Clear ${label}`} onClick={() => onChange('')}>
             <Icon name="close" />

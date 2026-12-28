@@ -227,6 +227,16 @@ describe('controls', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Clear Filter' }));
     expect(changed.mock.calls.map(c => c[0])).toEqual(['b', true, 0.7, 'time', '']);
   });
+  it('TextField says what is typed into it', () => {
+    render(
+      <>
+        <TextField label="Name" value="" onChange={() => undefined} />
+        <TextField label="Password" type="password" value="" onChange={() => undefined} />
+      </>,
+    );
+    expect(screen.getByLabelText('Name').getAttribute('type')).toBe('text');
+    expect(screen.getByLabelText('Password').getAttribute('type')).toBe('password');
+  });
   it('Split moves its sash by keyboard and pointer, within the minimums', () => {
     render(<Split size={150} minFirst={100} minSecond={100}>{[<p key="1">one</p>, <p key="2">two</p>]}</Split>);
     const sash = screen.getByRole('separator');

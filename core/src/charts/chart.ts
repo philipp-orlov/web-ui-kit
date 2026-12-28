@@ -5,7 +5,7 @@
 // a key that highlights it with the same category elsewhere, the legend's toggles); the PDF ignores that.
 // Framework-free: the PDF writer, the SVG writer and any UI layer (Angular, React) draw the same primitives.
 
-import { formatNumber, formatValue } from '../format/format';
+import { formatNumber } from '../format/format';
 import { Action, arcTo, Color, FontFace, PathCmd, Prim, Tip } from '../export/primitives';
 
 export const PALETTE: Color[] = ['#4e79a7', '#f28e2b', '#e15759', '#76b7b2', '#59a14f', '#edc948', '#b07aa1', '#ff9da7', '#9c755f', '#bab0ac'];
